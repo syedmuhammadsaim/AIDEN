@@ -13,7 +13,7 @@ echo AIDEN - Your Personal AI Assistant
 echo Starting development server...
 echo.
 
-start "AIDEN Dev Server" cmd /k "npm run dev"
+start "AIDEN Dev Server" cmd /k "npm run dev -- --bypass-lock"
 
 echo Waiting for the server to start...
 timeout /t 6 /nobreak >nul

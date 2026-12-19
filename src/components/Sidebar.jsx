@@ -22,6 +22,7 @@ export default function Sidebar() {
     setSidebarOpen,
     setSettingsOpen,
     user,
+    signInWithGoogle,
     openLoginPrompt,
     signOutUser,
     saveChat,
