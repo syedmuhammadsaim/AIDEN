@@ -214,6 +214,8 @@ export async function generateResponse({ messages, settings, signal, onToken, on
         signal,
         stream: settings.stream !== false,
         temperature: settings.temperature,
+        maxTokens:
+          settings.verbosity === 'concise' ? 700 : settings.verbosity === 'detailed' ? 2000 : 1200,
         onToken: (delta, fullText) => {
           if (!started) {
             started = true;

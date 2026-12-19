@@ -49,6 +49,7 @@ export async function openAICompatibleChat({
   messages,
   systemPrompt,
   temperature,
+  maxTokens,
   stream = true,
   signal,
   onToken,
@@ -60,6 +61,9 @@ export async function openAICompatibleChat({
   };
   if (typeof temperature === 'number' && Number.isFinite(temperature)) {
     body.temperature = Math.min(2, Math.max(0, temperature));
+  }
+  if (typeof maxTokens === 'number' && Number.isFinite(maxTokens) && maxTokens > 0) {
+    body.max_tokens = Math.round(maxTokens);
   }
 
   let response;

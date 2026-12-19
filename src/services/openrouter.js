@@ -42,6 +42,7 @@ export async function streamChat({
   onToken,
   stream = true,
   temperature,
+  maxTokens,
 }) {
   if (!apiKey) {
     throw new ProviderError('An OpenRouter API key is required.', {
@@ -59,6 +60,7 @@ export async function streamChat({
     messages,
     systemPrompt,
     temperature,
+    maxTokens,
     stream,
     signal,
     onToken,

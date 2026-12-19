@@ -72,6 +72,8 @@ export async function streamChat({
   signal,
   onToken,
   stream = true,
+  temperature,
+  maxTokens,
 }) {
   if (!apiKey) {
     throw new ProviderError('A Gemini API key is required.', {
@@ -88,6 +90,14 @@ export async function streamChat({
   if (typeof systemPrompt === 'string' && systemPrompt.trim()) {
     body.systemInstruction = { parts: [{ text: systemPrompt }] };
   }
+  const generationConfig = {};
+  if (typeof temperature === 'number' && Number.isFinite(temperature)) {
+    generationConfig.temperature = Math.min(2, Math.max(0, temperature));
+  }
+  if (typeof maxTokens === 'number' && Number.isFinite(maxTokens) && maxTokens > 0) {
+    generationConfig.maxOutputTokens = Math.round(maxTokens);
+  }
+  if (Object.keys(generationConfig).length) body.generationConfig = generationConfig;
 
   let response;
   try {
