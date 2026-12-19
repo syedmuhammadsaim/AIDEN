@@ -575,6 +575,27 @@ button:disabled {
   letter-spacing: normal;
 }
 
+.code-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.code-action-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  text-transform: none;
+  letter-spacing: normal;
+  font-size: 0.75rem;
+}
+
 .code-block pre {
   margin: 0;
   padding: 14px 16px;
