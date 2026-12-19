@@ -11,14 +11,13 @@ const PROMPTS = [
 ];
 
 export default function WelcomeScreen() {
-  const { sendMessage, settings } = useApp();
-  const companionName = settings?.companion?.name || 'AIDEN';
+  const { sendMessage } = useApp();
 
   return (
     <div className="welcome-screen">
       <div className="welcome-hero">
         <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" />
-        <h2>How can {companionName} help today?</h2>
+        <h2>How can AIDEN help today?</h2>
         <p>
           Ask about coding, writing, research, business, math, translation and more. AIDEN can use
           Gemini first and fall back to Groq or OpenRouter when needed.

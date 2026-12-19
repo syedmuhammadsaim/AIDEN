@@ -1371,3 +1371,9 @@ button:disabled {
 .icon-button.small.danger {
   color: var(--danger);
 }
+
+.companion-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}

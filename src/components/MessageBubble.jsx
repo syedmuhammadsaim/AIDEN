@@ -6,6 +6,7 @@ import { Copy, RotateCcw, Pencil, Check, X, AlertTriangle } from 'lucide-react';
 
 export default function MessageBubble({ message, showTimestamp }) {
   const { regenerate, editAndResend, copyResponse, generation, settings } = useApp();
+  const companionName = settings?.companion?.name || 'AIDEN';
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.content);
   const isUser = message.role === 'user';
@@ -70,6 +71,7 @@ export default function MessageBubble({ message, showTimestamp }) {
 
         <div className="message-meta">
           {showTimestamp && <time dateTime={new Date(message.createdAt).toISOString()}>{formatTime(message.createdAt)}</time>}
+          {isAssistant && <span className="companion-name">{companionName}</span>}
           {isAssistant && message.provider && (
             <span className="provider-badge">
               {message.provider === 'gemini' ? 'Gemini' : message.provider === 'groq' ? 'Groq' : 'OpenRouter'}

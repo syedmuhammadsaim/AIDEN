@@ -2,14 +2,11 @@ import { useApp } from '../context/ChatContext';
 import { Menu, Plus, Settings as SettingsIcon } from 'lucide-react';
 
 export default function Header() {
-  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui, settings } = useApp();
+  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui } = useApp();
   const title = activeConversation?.title || 'AIDEN';
 
   return (
     <header className="app-header">
-      {settings?.companion?.avatar && (
-        <img className="companion-avatar-small" src={settings.companion.avatar} alt="Companion avatar" />
-      )}
       <button
         type="button"
         className="icon-button"

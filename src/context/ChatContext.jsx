@@ -31,6 +31,7 @@ import { copyText } from '../utils/copy';
 import { generateResponse, testProviderConnection } from '../services/aiManager';
 import { PROVIDERS, MAX_MESSAGE_LENGTH, MAX_TITLE_LENGTH } from '../utils/constants';
 import { sanitizeSettings } from '../utils/storage';
+import { idbGet, idbSet, idbDelete } from '../utils/idb';
 
 const ChatContext = createContext(null);
 
@@ -196,7 +197,7 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
     settingsTimer.current = setTimeout(() => {
-      persistSettings(state.settings);
+      persistSettingsWithImage(state.settings);
     }, 100);
     return () => {
       if (settingsTimer.current) clearTimeout(settingsTimer.current);
@@ -208,13 +209,51 @@ export function ChatProvider({ children }) {
     settingsRef.current = state.settings;
   }, [state.settings]);
 
+  const persistSettingsWithImage = useCallback(async (nextSettings) => {
+    const companion = { ...(nextSettings?.companion || {}) };
+    if (typeof companion.avatar === 'string' && companion.avatar.startsWith('data:')) {
+      try {
+        await idbSet('companion_avatar', companion.avatar);
+      } catch {
+        // Ignore storage failures.
+      }
+      companion.avatar = 'indexeddb';
+    } else if (companion.avatar === '') {
+      try {
+        await idbDelete('companion_avatar');
+      } catch {
+        // Ignore storage failures.
+      }
+    }
+    persistSettings({ ...nextSettings, companion });
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (state.settings?.companion?.avatar === 'indexeddb') {
+      idbGet('companion_avatar')
+        .then((value) => {
+          if (active && typeof value === 'string' && value) {
+            dispatch({
+              type: 'SET_SETTINGS',
+              settings: { ...state.settings, companion: { ...state.settings.companion, avatar: value } },
+            });
+          }
+        })
+        .catch(() => {});
+    }
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const flush = () => {
       if (settingsTimer.current) {
         clearTimeout(settingsTimer.current);
         settingsTimer.current = null;
       }
-      persistSettings(settingsRef.current);
+      persistSettingsWithImage(settingsRef.current);
     };
     window.addEventListener('beforeunload', flush);
     return () => {
