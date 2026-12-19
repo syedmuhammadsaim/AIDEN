@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import { useApp } from '../context/ChatContext';
 import { groupConversations, conversationMatches } from '../utils/conversations';
 import { formatDayLabel } from '../utils/format';
@@ -20,6 +20,29 @@ export default function Sidebar() {
   } = useApp();
   const [editingId, setEditingId] = useState(null);
   const [draftTitle, setDraftTitle] = useState('');
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [isInstalled, setIsInstalled] = useState(false);
+
+  useEffect(() => {
+    const handler = (event) => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const installedHandler = () => setIsInstalled(true);
+    window.addEventListener('beforeinstallprompt', handler);
+    window.addEventListener('appinstalled', installedHandler);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handler);
+      window.removeEventListener('appinstalled', installedHandler);
+    };
+  }, []);
+
+  const handleInstall = async () => {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    setInstallPrompt(null);
+  };
 
   const visible = useMemo(
     () => conversations.filter((conversation) => conversationMatches(conversation, searchQuery)),
@@ -67,6 +90,12 @@ export default function Sidebar() {
           onChange={(event) => setSearchQuery(event.target.value)}
         />
       </label>
+
+      {!isInstalled && installPrompt && (
+        <button type="button" className="install-button" onClick={handleInstall}>
+          Install AIDEN
+        </button>
+      )}
 
       <div className="conversation-groups">
         {groups.length === 0 && (

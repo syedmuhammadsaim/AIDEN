@@ -1377,3 +1377,17 @@ button:disabled {
   font-weight: 600;
   color: var(--muted);
 }
+
+.install-button {
+  margin: 8px 16px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.install-button:hover {
+  background: var(--accent-soft);
+}
