@@ -1,0 +1,275 @@
+import { useEffect, useRef, useState } from 'react';
+import { useApp } from '../context/ChatContext';
+import { PROVIDERS, PROVIDER_ORDER, THEME_OPTIONS, VERBOSITY_OPTIONS } from '../utils/constants';
+import { X, ShieldAlert } from 'lucide-react';
+
+export default function Settings({ open, onClose }) {
+  const {
+    settings,
+    saveSettings,
+    setDefaultProvider,
+    testProvider,
+    clearAllConversations,
+    exportConversations,
+    importConversations,
+    addToast,
+  } = useApp();
+  const [form, setForm] = useState(settings);
+  const [testing, setTesting] = useState({});
+  const [testResults, setTestResults] = useState({});
+  const fileInputRef = useRef(null);
+
+  useEffect(() => {
+    if (open) setForm(settings);
+  }, [open, settings]);
+
+  if (!open) return null;
+
+  const update = (patch) => setForm((current) => ({ ...current, ...patch }));
+  const updateKey = (providerId, value) => {
+    setForm((current) => ({ ...current, keys: { ...current.keys, [providerId]: value } }));
+  };
+  const updateModel = (providerId, value) => {
+    setForm((current) => ({ ...current, models: { ...current.models, [providerId]: value } }));
+  };
+
+  const handleSave = () => {
+    saveSettings(form);
+    setDefaultProvider(form.provider);
+    addToast('Settings saved.', 'success');
+    onClose();
+  };
+
+  const handleTest = async (providerId) => {
+    setTesting((current) => ({ ...current, [providerId]: true }));
+    try {
+      const result = await testProvider(providerId, {
+        apiKey: form.keys[providerId],
+        model: form.models[providerId] || PROVIDERS[providerId].defaultModel,
+      });
+      setTestResults((current) => ({ ...current, [providerId]: result.message }));
+    } catch (error) {
+      setTestResults((current) => ({ ...current, [providerId]: error.message }));
+    } finally {
+      setTesting((current) => ({ ...current, [providerId]: false }));
+    }
+  };
+
+  const handleClear = () => {
+    if (!window.confirm('Delete all conversations and local AIDEN data?')) return;
+    clearAllConversations();
+    addToast('All conversations cleared.', 'info');
+  };
+
+  const handleImport = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const result = await importConversations(file);
+      addToast(`Imported ${result.conversations.length} conversation${result.conversations.length === 1 ? '' : 's'}.`, 'success');
+    } catch (error) {
+      addToast(error.message || 'Import failed.', 'error');
+    } finally {
+      event.target.value = '';
+    }
+  };
+
+  return (
+    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Settings">
+      <div className="settings-modal">
+        <div className="modal-header">
+          <h2>Settings</h2>
+          <button type="button" className="icon-button" aria-label="Close settings" onClick={onClose}>
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="settings-body">
+          <section className="settings-section">
+            <h3>Provider configuration</h3>
+            <div className="field-row">
+              <label>
+                Default provider
+                <select value={form.provider} onChange={(event) => update({ provider: event.target.value })}>
+                  {PROVIDER_ORDER.map((id) => (
+                    <option key={id} value={id}>
+                      {PROVIDERS[id].label} ({PROVIDERS[id].role})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={form.fallbackEnabled}
+                  onChange={(event) => update({ fallbackEnabled: event.target.checked })}
+                />
+                Automatic fallback
+              </label>
+              <label className="checkbox-row">
+                <input
+                  type="checkbox"
+                  checked={form.rememberKeys}
+                  onChange={(event) => update({ rememberKeys: event.target.checked })}
+                />
+                Remember API keys in this browser
+              </label>
+            </div>
+
+            <div className="security-warning">
+              <ShieldAlert size={18} />
+              <p>
+                API keys are stored in your browser only. AIDEN has no backend, so keys can be read by
+                anyone with access to this browser. Do not use this on a shared device, and prefer
+                environment-restricted keys.
+              </p>
+            </div>
+
+            {PROVIDER_ORDER.map((id) => {
+              const provider = PROVIDERS[id];
+              return (
+                <div className="provider-card" key={id}>
+                  <div className="provider-card-header">
+                    <div>
+                      <strong>{provider.label}</strong>
+                      <small>{provider.description}</small>
+                    </div>
+                    <a href={provider.keyUrl} target="_blank" rel="noreferrer noopener">
+                      Get key
+                    </a>
+                  </div>
+                  <label>
+                    {provider.keyLabel}
+                    <input
+                      type="password"
+                      value={form.keys[id] || ''}
+                      placeholder={settings.keys?.[id] ? 'Saved key is masked' : provider.keyPlaceholder}
+                      onChange={(event) => updateKey(id, event.target.value)}
+                      autoComplete="off"
+                    />
+                  </label>
+                  <label>
+                    Model
+                    <input
+                      list={`models-${id}`}
+                      value={form.models[id] || ''}
+                      placeholder={provider.defaultModel}
+                      onChange={(event) => updateModel(id, event.target.value)}
+                    />
+                    <datalist id={`models-${id}`}>
+                      {provider.modelSuggestions.map((item) => (
+                        <option key={item.value} value={item.value}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </datalist>
+                  </label>
+                  <div className="provider-actions">
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      onClick={() => handleTest(id)}
+                      disabled={testing[id]}
+                    >
+                      {testing[id] ? 'Testing...' : 'Test connection'}
+                    </button>
+                    {testResults[id] && <span className="test-result">{testResults[id]}</span>}
+                  </div>
+                  <small className="help-text">{provider.keyHelp}</small>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="settings-section">
+            <h3>Response preferences</h3>
+            <div className="field-row">
+              <label>
+                Theme
+                <select value={form.theme} onChange={(event) => update({ theme: event.target.value })}>
+                  {THEME_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Verbosity
+                <select value={form.verbosity} onChange={(event) => update({ verbosity: event.target.value })}>
+                  {VERBOSITY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Temperature
+                <input
+                  type="range"
+                  min="0"
+                  max="2"
+                  step="0.1"
+                  value={form.temperature}
+                  onChange={(event) => update({ temperature: Number(event.target.value) })}
+                />
+                <span>{Number(form.temperature).toFixed(1)}</span>
+              </label>
+            </div>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.stream}
+                onChange={(event) => update({ stream: event.target.checked })}
+              />
+              Stream responses
+            </label>
+            <label className="checkbox-row">
+              <input
+                type="checkbox"
+                checked={form.showTimestamps}
+                onChange={(event) => update({ showTimestamps: event.target.checked })}
+              />
+              Show timestamps
+            </label>
+            <label>
+              Custom system prompt
+              <textarea
+                value={form.customSystemPrompt}
+                onChange={(event) => update({ customSystemPrompt: event.target.value })}
+                rows={6}
+                placeholder="Leave empty to use the AIDEN default prompt."
+              />
+            </label>
+          </section>
+
+          <section className="settings-section">
+            <h3>Conversations</h3>
+            <div className="data-actions">
+              <button type="button" className="ghost-button" onClick={exportConversations}>
+                Export JSON
+              </button>
+              <button type="button" className="ghost-button" onClick={() => fileInputRef.current?.click()}>
+                Import JSON
+              </button>
+              <input ref={fileInputRef} type="file" accept="application/json,.json" hidden onChange={handleImport} />
+              <button type="button" className="ghost-button danger" onClick={handleClear}>
+                Clear all data
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <div className="modal-footer">
+          <button type="button" className="ghost-button" onClick={onClose}>
+            Cancel
+          </button>
+          <button type="button" className="primary-button" onClick={handleSave}>
+            Save settings
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

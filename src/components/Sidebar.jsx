@@ -1,0 +1,137 @@
+import { useMemo } from 'react';
+import { useApp } from '../context/ChatContext';
+import { groupConversations, conversationMatches } from '../utils/conversations';
+import { formatDayLabel } from '../utils/format';
+import { MessageSquarePlus, Search, Trash2, X, Pencil, Check } from 'lucide-react';
+import { useState } from 'react';
+
+export default function Sidebar() {
+  const {
+    conversations,
+    activeId,
+    searchQuery,
+    setSearchQuery,
+    newChat,
+    selectConversation,
+    renameConversation,
+    deleteConversation,
+    clearAllConversations,
+    setSidebarOpen,
+  } = useApp();
+  const [editingId, setEditingId] = useState(null);
+  const [draftTitle, setDraftTitle] = useState('');
+
+  const visible = useMemo(
+    () => conversations.filter((conversation) => conversationMatches(conversation, searchQuery)),
+    [conversations, searchQuery],
+  );
+  const groups = useMemo(() => groupConversations(visible), [visible]);
+
+  const startRename = (conversation) => {
+    setEditingId(conversation.id);
+    setDraftTitle(conversation.title);
+  };
+
+  const commitRename = (id) => {
+    renameConversation(id, draftTitle);
+    setEditingId(null);
+  };
+
+  return (
+    <aside className="sidebar" aria-label="Conversation history">
+      <div className="sidebar-header">
+        <div className="brand">
+          <span className="brand-mark" aria-hidden="true">A</span>
+          <div>
+            <strong>AIDEN</strong>
+            <small>Your Personal AI Assistant</small>
+          </div>
+        </div>
+        <button type="button" className="icon-button mobile-only" aria-label="Close sidebar" onClick={() => setSidebarOpen(false)}>
+          <X size={18} />
+        </button>
+      </div>
+
+      <button type="button" className="new-chat-button" onClick={newChat}>
+        <MessageSquarePlus size={18} />
+        New chat
+      </button>
+
+      <label className="search-field">
+        <Search size={16} aria-hidden="true" />
+        <input
+          type="search"
+          value={searchQuery}
+          placeholder="Search chats"
+          aria-label="Search conversations"
+          onChange={(event) => setSearchQuery(event.target.value)}
+        />
+      </label>
+
+      <div className="conversation-groups">
+        {groups.length === 0 && (
+          <p className="empty-history">{searchQuery ? 'No matching chats.' : 'No chats yet.'}</p>
+        )}
+        {groups.map((group) => (
+          <section className="conversation-group" key={group.label}>
+            <h2>{group.label}</h2>
+            <ul>
+              {group.items.map((conversation) => {
+                const active = conversation.id === activeId;
+                const editing = editingId === conversation.id;
+                return (
+                  <li key={conversation.id} className={active ? 'active' : ''}>
+                    {editing ? (
+                      <div className="rename-row">
+                        <input
+                          autoFocus
+                          value={draftTitle}
+                          maxLength={60}
+                          aria-label="Rename conversation"
+                          onChange={(event) => setDraftTitle(event.target.value)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter') commitRename(conversation.id);
+                            if (event.key === 'Escape') setEditingId(null);
+                          }}
+                        />
+                        <button type="button" className="icon-button" aria-label="Save name" onClick={() => commitRename(conversation.id)}>
+                          <Check size={16} />
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="conversation-item"
+                        onClick={() => selectConversation(conversation.id)}
+                        onDoubleClick={() => startRename(conversation)}
+                      >
+                        <span className="conversation-title">{conversation.title}</span>
+                        <span className="conversation-meta">{formatDayLabel(conversation.updatedAt)}</span>
+                      </button>
+                    )}
+                    {!editing && (
+                      <div className="conversation-actions">
+                        <button type="button" className="icon-button" aria-label="Rename chat" onClick={() => startRename(conversation)}>
+                          <Pencil size={14} />
+                        </button>
+                        <button type="button" className="icon-button danger" aria-label="Delete chat" onClick={() => deleteConversation(conversation.id)}>
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <div className="sidebar-footer">
+        <button type="button" className="text-button danger" onClick={clearAllConversations}>
+          Clear all chats
+        </button>
+      </div>
+    </aside>
+  );
+}
