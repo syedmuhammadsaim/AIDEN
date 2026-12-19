@@ -1,3 +1,5 @@
+import { getEnvApiKey } from './env';
+
 /**
  * Central, verified provider catalog and default settings.
  *
@@ -160,7 +162,7 @@ export function healthStatusForError(kind) {
  * @param {object} health
  */
 export function getProviderStatus(providerId, settings, health = {}) {
-  const hasKey = Boolean(settings?.keys?.[providerId]?.trim());
+  const hasKey = Boolean(settings?.keys?.[providerId]?.trim() || getEnvApiKey(providerId));
   if (!hasKey) {
     return { status: 'not_configured', label: HEALTH_LABELS.not_configured, tone: 'muted' };
   }

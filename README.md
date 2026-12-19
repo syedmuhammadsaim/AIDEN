@@ -50,15 +50,23 @@ src/
 npm install
 ```
 
-2. Start the development server:
+2. Optional: copy `.env.example` to `.env` and add API keys:
+
+```bash
+cp .env.example .env
+```
+
+Vite only reads variables that start with `VITE_`. Use `VITE_GEMINI_API_KEY`, `VITE_GROQ_API_KEY` and `VITE_OPENROUTER_API_KEY`. Restart the dev server after editing `.env`.
+
+3. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-3. Open the local URL shown by Vite, usually `http://127.0.0.1:5173`.
+4. Open the local URL shown by Vite, usually `http://127.0.0.1:5173`.
 
-4. Open Settings and add one or more API keys.
+5. Open Settings and add one or more API keys. Keys from `.env` are used automatically when the matching Settings field is empty.
 
 Provider documentation:
 
@@ -77,6 +85,8 @@ Default models:
 AIDEN has no backend. API keys are stored only in the browser and are sent directly from the browser to each provider. Anyone with access to this browser can read saved keys. Do not use AIDEN on a shared device. Prefer restricted keys and do not commit keys to the repository.
 
 Keys are kept in memory by default. They are saved to LocalStorage only when "Remember API keys in this browser" is enabled.
+
+Keys from `.env` are embedded in the browser bundle at build time. Treat them as public client keys, not as secret server credentials.
 
 ## Tests
 

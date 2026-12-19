@@ -1,4 +1,5 @@
 import { PROVIDER_ORDER, PROVIDERS } from '../utils/constants';
+import { getEnvApiKey, resolveProviderApiKey } from '../utils/env';
 import { ErrorKind } from '../utils/errors';
 import { buildSystemPrompt } from '../utils/systemPrompt';
 import { streamChat as geminiStreamChat, testConnection as geminiTestConnection } from './gemini';
@@ -172,7 +173,7 @@ export async function generateResponse({ messages, settings, signal, onToken, on
   for (let index = 0; index < order.length; index += 1) {
     const providerId = order[index];
     const provider = PROVIDERS[providerId];
-    const apiKey = typeof settings.keys?.[providerId] === 'string' ? settings.keys[providerId].trim() : '';
+    const apiKey = resolveProviderApiKey(settings, providerId);
     const model = settings.models?.[providerId]?.trim() || provider.defaultModel;
 
     if (!apiKey) {
@@ -186,7 +187,7 @@ export async function generateResponse({ messages, settings, signal, onToken, on
       });
       const nextConfigured = order
         .slice(index + 1)
-        .find((id) => typeof settings.keys?.[id] === 'string' && settings.keys[id].trim());
+        .find((id) => resolveProviderApiKey(settings, id));
       if (nextConfigured) {
         safeEmit(onEvent, {
           type: 'fallback',
@@ -293,7 +294,7 @@ export async function generateResponse({ messages, settings, signal, onToken, on
 
       const nextConfigured = order
         .slice(index + 1)
-        .find((id) => typeof settings.keys?.[id] === 'string' && settings.keys[id].trim());
+        .find((id) => resolveProviderApiKey(settings, id));
       if (nextConfigured) {
         safeEmit(onEvent, {
           type: 'fallback',
@@ -359,7 +360,7 @@ export async function testProviderConnection(providerId, { apiKey, model, signal
       retryable: false,
     });
   }
-  const key = typeof apiKey === 'string' ? apiKey.trim() : '';
+  const key = (typeof apiKey === 'string' ? apiKey.trim() : '') || getEnvApiKey(providerId);
   const selectedModel = typeof model === 'string' && model.trim() ? model.trim() : provider.defaultModel;
   if (!key) {
     throw new ProviderError(`Enter a ${provider.shortName} API key first.`, {

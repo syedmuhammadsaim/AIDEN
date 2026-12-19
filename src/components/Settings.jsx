@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/ChatContext';
 import { PROVIDERS, PROVIDER_ORDER, THEME_OPTIONS, VERBOSITY_OPTIONS } from '../utils/constants';
+import { getEnvApiKey } from '../utils/env';
 import { X, ShieldAlert } from 'lucide-react';
 
 export default function Settings({ open, onClose }) {
@@ -143,7 +144,13 @@ export default function Settings({ open, onClose }) {
                     <input
                       type="password"
                       value={form.keys[id] || ''}
-                      placeholder={settings.keys?.[id] ? 'Saved key is masked' : provider.keyPlaceholder}
+                      placeholder={
+                        settings.keys?.[id]
+                          ? 'Saved key is masked'
+                          : getEnvApiKey(id)
+                            ? 'Loaded from .env'
+                            : provider.keyPlaceholder
+                      }
                       onChange={(event) => updateKey(id, event.target.value)}
                       autoComplete="off"
                     />
