@@ -85,23 +85,24 @@ export default function Sidebar() {
         New chat
       </button>
 
-      <label className="search-field">
-        <Search size={16} aria-hidden="true" />
-        <input
-          type="search"
-          value={searchQuery}
-          placeholder="Search chats"
-          aria-label="Search conversations"
-          onChange={(event) => setSearchQuery(event.target.value)}
-        />
-      </label>
+      {user ? (
+        <>
+          <label className="search-field">
+            <Search size={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              placeholder="Search chats"
+              aria-label="Search conversations"
+              onChange={(event) => setSearchQuery(event.target.value)}
+            />
+          </label>
 
-
-      <div className="conversation-groups">
-        {groups.length === 0 && (
-          <p className="empty-history">{searchQuery ? 'No matching chats.' : 'No chats yet.'}</p>
-        )}
-        {groups.map((group) => (
+          <div className="conversation-groups">
+            {groups.length === 0 && (
+              <p className="empty-history">{searchQuery ? 'No matching chats.' : 'No chats yet.'}</p>
+            )}
+            {groups.map((group) => (
           <section className="conversation-group" key={group.label}>
             <h2>{group.label}</h2>
             <ul>
@@ -152,9 +153,16 @@ export default function Sidebar() {
                 );
               })}
             </ul>
-          </section>
-        ))}
-      </div>
+              </section>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="guest-history-note">
+          <p>Guest mode</p>
+          <span>Chats are not saved. Sign in to keep your history.</span>
+        </div>
+      )}
 
       <div className="sidebar-account">
         {user ? (
@@ -186,9 +194,11 @@ export default function Sidebar() {
       </div>
 
       <div className="sidebar-footer">
-        <button type="button" className="text-button danger" onClick={clearAllConversations}>
-          Clear all chats
-        </button>
+        {user && (
+          <button type="button" className="text-button danger" onClick={clearAllConversations}>
+            Clear all chats
+          </button>
+        )}
         <button
           type="button"
           className="icon-button mobile-only"
