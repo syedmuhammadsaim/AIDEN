@@ -16,7 +16,7 @@ export default function WelcomeScreen() {
   return (
     <div className="welcome-screen">
       <div className="welcome-hero">
-        <span className="welcome-mark" aria-hidden="true">A</span>
+        <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" />
         <h2>How can AIDEN help today?</h2>
         <p>
           Ask about coding, writing, research, business, math, translation and more. AIDEN can use

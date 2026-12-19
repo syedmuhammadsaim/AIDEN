@@ -22,7 +22,23 @@ export default function App() {
   useTheme(settings.theme);
 
   useEffect(() => {
-    if (desktop) setSidebarOpen(true);
+    if (!desktop && ui.sidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [desktop, ui.sidebarOpen]);
+
+  useEffect(() => {
+    if (desktop) return;
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') setSidebarOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [desktop, setSidebarOpen]);
 
   const hasMessages = Boolean(activeConversation?.messages?.length);

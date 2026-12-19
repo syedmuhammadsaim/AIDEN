@@ -52,11 +52,13 @@ function init() {
   const resolvedActive = conversations.some((item) => item.id === activeId)
     ? activeId
     : conversations[0]?.id || null;
+  const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 769px)').matches;
   return {
     ...initialState,
     conversations,
     activeId: resolvedActive,
     settings: loadSettings(),
+    ui: { sidebarOpen: desktop, settingsOpen: false },
   };
 }
 
@@ -321,14 +323,7 @@ export function ChatProvider({ children }) {
               });
             }
             if (event.type === 'fallback') {
-              const notice = `Switched from ${PROVIDERS[event.from]?.label || event.from} to ${PROVIDERS[event.to]?.label || event.to} because ${event.error?.message || 'the previous provider failed'}.`;
-              dispatch({
-                type: 'UPDATE_MESSAGE',
-                conversationId,
-                messageId: assistantId,
-                patch: { fallbackNotice: notice },
-              });
-              addToast(`Switched to ${PROVIDERS[event.to]?.label || event.to}.`, 'info');
+              // Provider switching stays internal; never write it into the chat.
             }
             if (event.type === 'provider-success') {
               dispatch({

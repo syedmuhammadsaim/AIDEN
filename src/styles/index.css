@@ -80,6 +80,7 @@ button:disabled {
   height: 100vh;
   overflow: hidden;
   background: var(--bg);
+  transition: grid-template-columns 180ms ease;
 }
 
 .app-shell:not(.sidebar-open) {
@@ -727,12 +728,8 @@ button:disabled {
   height: 64px;
   margin: 0 auto 18px;
   border-radius: 20px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
-  color: white;
-  font-size: 1.8rem;
-  font-weight: 800;
+  display: block;
+  object-fit: cover;
   box-shadow: var(--shadow-md);
 }
 

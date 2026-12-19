@@ -24,9 +24,6 @@ export default function MessageBubble({ message, showTimestamp }) {
         {isUser ? 'You' : 'AI'}
       </div>
       <div className="message-body">
-        {message.fallbackNotice && (
-          <div className="fallback-notice">{message.fallbackNotice}</div>
-        )}
         {editing ? (
           <div className="edit-box">
             <textarea

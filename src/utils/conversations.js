@@ -106,8 +106,6 @@ export function sanitizeMessage(raw, index = 0) {
     }
     const model = safeString(raw.model, 160);
     if (model) message.model = model;
-    const notice = safeString(raw.fallbackNotice, 500);
-    if (notice) message.fallbackNotice = notice;
     if (raw.stopped === true) message.stopped = true;
     if (raw.error && typeof raw.error === 'object') {
       const title = safeString(raw.error.title, 160);
@@ -190,7 +188,6 @@ export function buildExportPayload(conversations) {
           if (message.role === 'assistant') {
             if (message.provider) clean.provider = message.provider;
             if (message.model) clean.model = message.model;
-            if (message.fallbackNotice) clean.fallbackNotice = message.fallbackNotice;
             if (message.stopped) clean.stopped = true;
             if (message.error) clean.error = message.error;
           }

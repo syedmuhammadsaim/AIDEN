@@ -38,7 +38,7 @@ export default function Sidebar() {
   };
 
   return (
-    <aside className="sidebar" aria-label="Conversation history">
+    <aside id="sidebar" className="sidebar" aria-label="Conversation history">
       <div className="sidebar-header">
         <div className="brand">
           <img className="brand-mark" src="/logo.svg" alt="AIDEN logo" />
