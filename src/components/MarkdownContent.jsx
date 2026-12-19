@@ -5,9 +5,13 @@ import CodeBlock from './CodeBlock';
 
 function extractText(node) {
   if (node == null) return '';
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
+  if (typeof node === 'string' || typeof node === 'number' || typeof node === 'boolean') return String(node);
   if (Array.isArray(node)) return node.map(extractText).join('');
-  if (node.props?.children) return extractText(node.props.children);
+  if (typeof node === 'object') {
+    if (typeof node.text === 'string') return node.text;
+    if (typeof node.value === 'string') return node.value;
+    if (node.props?.children) return extractText(node.props.children);
+  }
   return '';
 }
 

@@ -48,15 +48,21 @@ export function toGeminiContents(messages) {
   return contents;
 }
 
+function extractPartText(part) {
+  if (part?.thought === true) return '';
+  if (typeof part?.text === 'string') return part.text;
+  if (typeof part?.text?.value === 'string') return part.text.value;
+  if (typeof part?.content === 'string') return part.content;
+  if (Array.isArray(part?.parts)) return part.parts.map(extractPartText).join('');
+  return '';
+}
+
 function extractTextFromParts(parts) {
   if (!Array.isArray(parts)) return '';
   let text = '';
   for (const part of parts) {
-    // Gemini reasoning models can return internal "thought" parts. They are
-    // not part of the answer and must not be shown or saved as the reply.
-    if (typeof part?.text !== 'string' || !part.text) continue;
-    if (part.thought === true) continue;
-    text += part.text;
+    const value = extractPartText(part);
+    if (value) text += value;
   }
   return text;
 }
@@ -141,9 +147,10 @@ export async function streamChat({
     const parts = candidate.content?.parts;
     if (!Array.isArray(parts)) return;
     for (const part of parts) {
-      if (typeof part?.text !== 'string' || !part.text || part.thought === true) continue;
-      full += part.text;
-      onToken?.(part.text, full);
+      const value = extractPartText(part);
+      if (!value) continue;
+      full += value;
+      onToken?.(value, full);
     }
   };
 

@@ -289,13 +289,21 @@ export function ChatProvider({ children }) {
           signal: controller.signal,
           stream: settings.stream !== false,
           onToken: (delta, full, meta) => {
-            accumulated = full;
+            const safeFull =
+              typeof full === 'string'
+                ? full
+                : full && typeof full.text === 'string'
+                  ? full.text
+                  : full && typeof full.content === 'string'
+                    ? full.content
+                    : '';
+            accumulated = safeFull;
             dispatch({
               type: 'UPDATE_MESSAGE',
               conversationId,
               messageId: assistantId,
               patch: {
-                content: full,
+                content: safeFull,
                 pending: true,
                 provider: meta.provider,
                 model: meta.model,
@@ -357,7 +365,8 @@ export function ChatProvider({ children }) {
           conversationId,
           messageId: assistantId,
           patch: {
-            content: result.text || accumulated,
+            content:
+              (typeof result.text === 'string' ? result.text : result.text?.text || result.text?.content || '') || accumulated,
             pending: false,
             provider: result.provider,
             model: result.model,
@@ -700,7 +709,7 @@ export function ChatProvider({ children }) {
 
 export function useApp() {
   const value = useContext(ChatContext);
-  if (!value) throw new Error('useApp must be used inside ChatProvider.');
+  if (!value) throw new Error('UseApp must be used inside ChatProvider.');
   return value;
 }
 

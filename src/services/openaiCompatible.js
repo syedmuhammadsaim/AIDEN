@@ -8,18 +8,22 @@ import {
 } from './providerUtils';
 import { readSSE } from './sse';
 
-function extractContent(content) {
-  if (typeof content === 'string') return content;
-  if (Array.isArray(content)) {
-    return content
-      .map((part) => {
-        if (typeof part === 'string') return part;
-        if (part && typeof part.text === 'string') return part.text;
-        return '';
-      })
-      .join('');
+function extractTextValue(value) {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (Array.isArray(value)) return value.map(extractTextValue).join('');
+  if (value && typeof value === 'object') {
+    if (typeof value.text === 'string') return value.text;
+    if (typeof value.content === 'string') return value.content;
+    if (typeof value.value === 'string') return value.value;
+    if (Array.isArray(value.content)) return value.content.map(extractTextValue).join('');
+    if (Array.isArray(value.parts)) return value.parts.map(extractTextValue).join('');
   }
   return '';
+}
+
+function extractContent(content) {
+  return extractTextValue(content);
 }
 
 function buildChatMessages(messages, systemPrompt) {
