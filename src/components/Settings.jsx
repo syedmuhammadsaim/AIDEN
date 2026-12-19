@@ -420,7 +420,7 @@ export default function Settings({ open, onClose }) {
               {form.companion?.avatar ? (
                 <img src={form.companion.avatar} alt="Companion avatar" className="companion-avatar-small" />
               ) : (
-                <div className="companion-avatar-fallback small">{(form.companion?.name || 'A').charAt(0).toUpperCase()}</div>
+                <img src="/logo.svg" alt="AIDEN logo" className="companion-avatar-small" />
               )}
               <div className="companion-avatar-actions inline">
                 <button type="button" className="ghost-button" onClick={() => avatarInputRef.current?.click()}>

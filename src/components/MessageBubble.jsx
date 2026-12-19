@@ -24,7 +24,9 @@ export default function MessageBubble({ message, showTimestamp }) {
       <div className="message-avatar" aria-hidden="true">
         {isUser ? 'You' : settings?.companion?.avatar ? (
           <img className="message-avatar-image" src={settings.companion.avatar} alt={`${companionName} avatar`} />
-        ) : companionName.charAt(0).toUpperCase()}
+        ) : (
+          <img className="message-avatar-image" src="/logo.svg" alt={`${companionName} logo`} />
+        )}
       </div>
       <div className="message-body">
         {isAssistant && <span className="message-author">{companionName}</span>}
