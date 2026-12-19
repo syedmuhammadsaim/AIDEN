@@ -2,7 +2,7 @@ import { useApp } from '../context/ChatContext';
 import { Menu, Plus, Settings as SettingsIcon, HatGlasses } from 'lucide-react';
 
 export default function Header() {
-  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui, incognito, user, signInWithGoogle } = useApp();
+  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui, incognito, user, openLoginPrompt } = useApp();
   const title = incognito ? 'Incognito' : activeConversation?.title || 'AIDEN';
 
   return (
@@ -32,7 +32,7 @@ export default function Header() {
           type="button"
           className="icon-button"
           aria-label="Open settings"
-          onClick={() => (user ? setSettingsOpen(true) : signInWithGoogle())}
+          onClick={() => (user ? setSettingsOpen(true) : openLoginPrompt())}
         >
           <SettingsIcon size={20} />
         </button>

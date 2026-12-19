@@ -22,7 +22,7 @@ export default function Sidebar() {
     setSidebarOpen,
     setSettingsOpen,
     user,
-    signInWithGoogle,
+    openLoginPrompt,
     signOutUser,
     saveChat,
   } = useApp();
@@ -234,7 +234,7 @@ export default function Sidebar() {
           onClick={() => {
             setSidebarOpen(false);
             if (user) setSettingsOpen(true);
-            else signInWithGoogle();
+            else openLoginPrompt();
           }}
         >
           <SettingsIcon size={18} />
