@@ -1357,34 +1357,83 @@ button:disabled {
 }
 
 .companion-setup-card {
-  width: min(520px, 100%);
+  width: min(560px, 100%);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  padding: 28px;
+  padding: 32px;
   display: grid;
-  gap: 16px;
+  gap: 18px;
 }
 
 .companion-setup-card h1 {
   margin: 0;
   font-size: 1.5rem;
+  letter-spacing: -0.02em;
 }
 
 .companion-setup-subtitle {
-  margin: 0;
+  margin: -8px 0 0;
   color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.companion-setup-card > label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.companion-setup-card > label input,
+.companion-setup-card > label select {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0 12px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.companion-setup-card > label input:focus,
+.companion-setup-card > label select:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.companion-setup-card > .primary-button {
+  height: 46px;
+  border-radius: var(--radius-md);
+  font-weight: 600;
 }
 
 .companion-preview {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
+  padding: 14px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface-2);
+}
+
+.companion-preview-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.companion-preview-info strong {
+  font-size: 1.05rem;
+}
+
+.companion-preview-info small {
+  color: var(--muted);
+  font-size: 0.82rem;
 }
 
 .companion-avatar-preview,
@@ -1404,6 +1453,11 @@ button:disabled {
 .companion-avatar-section {
   display: grid;
   gap: 10px;
+}
+
+.companion-avatar-section > span {
+  font-size: 0.82rem;
+  font-weight: 600;
 }
 
 .companion-avatar-actions {

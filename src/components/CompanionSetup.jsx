@@ -59,13 +59,9 @@ export default function CompanionSetup() {
         <p className="companion-setup-subtitle">Give your personal assistant a name, face and personality.</p>
 
         <div className="companion-preview">
-          {avatar ? (
-            <img src={avatar} alt="Companion avatar" className="companion-avatar-preview" />
-          ) : (
-            <div className="companion-avatar-fallback">{name.charAt(0).toUpperCase() || 'A'}</div>
-          )}
-          <div>
-            <strong>{name || 'AIDEN'}</strong>
+          {avatar && <img src={avatar} alt="Companion avatar" className="companion-avatar-preview" />}
+          <div className="companion-preview-info">
+            <strong>{name.trim() || 'AIDEN'}</strong>
             <small>{PERSONALITY_OPTIONS.find((item) => item.value === personality)?.label}</small>
           </div>
         </div>
