@@ -451,7 +451,12 @@ button:disabled {
 }
 
 .message.user .message-body {
-  align-items: flex-end;
+  align-items: stretch;
+}
+
+.message.user .message-content {
+  align-self: flex-end;
+  max-width: 85%;
 }
 
 .message-content {
