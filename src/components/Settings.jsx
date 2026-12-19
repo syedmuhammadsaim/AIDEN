@@ -180,7 +180,8 @@ export default function Settings({ open, onClose }) {
               </p>
             </div>
 
-            {PROVIDER_ORDER.map((id) => {
+            {(() => {
+              const id = form.provider;
               const provider = PROVIDERS[id];
               return (
                 <div className="provider-card" key={id}>
@@ -237,7 +238,7 @@ export default function Settings({ open, onClose }) {
                   <small className="help-text">{provider.keyHelp}</small>
                 </div>
               );
-            })}
+            })()}
           </section>
 
           <section className="settings-section">
