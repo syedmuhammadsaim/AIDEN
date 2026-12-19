@@ -9,6 +9,8 @@ import WelcomeScreen from './components/WelcomeScreen';
 import ChatInput from './components/ChatInput';
 import Settings from './components/Settings';
 import CompanionSetup from './components/CompanionSetup';
+import LoginPrompt from './components/LoginPrompt';
+import MigrationPrompt from './components/MigrationPrompt';
 import Toasts from './components/Toasts';
 
 export default function App() {
@@ -67,6 +69,8 @@ export default function App() {
         <ChatInput />
       </div>
       <Settings open={ui.settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <LoginPrompt />
+      <MigrationPrompt />
       <Toasts />
     </div>
   );

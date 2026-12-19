@@ -15,6 +15,10 @@ export default function Settings({ open, onClose }) {
     exportConversations,
     importConversations,
     addToast,
+    user,
+    signInWithGoogle,
+    signOutUser,
+    deleteAccount,
   } = useApp();
   const [form, setForm] = useState(settings);
   const [testing, setTesting] = useState({});
@@ -140,6 +144,48 @@ export default function Settings({ open, onClose }) {
         </div>
 
         <div className="settings-body">
+          <section className="settings-section">
+            <h3>Account</h3>
+            {user ? (
+              <div className="account-settings-row">
+                {user.photoURL ? (
+                  <img className="account-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+                ) : (
+                  <span className="account-avatar account-avatar-fallback">{user.displayName?.charAt(0)?.toUpperCase() || 'A'}</span>
+                )}
+                <div className="account-info">
+                  <strong>{user.displayName || 'Google user'}</strong>
+                  <small>{user.email}</small>
+                </div>
+                <button type="button" className="ghost-button small" onClick={signOutUser}>
+                  Log out
+                </button>
+                <button
+                  type="button"
+                  className="ghost-button small danger"
+                  onClick={() => {
+                    if (window.confirm('Delete your account and all cloud conversations? This cannot be undone.')) {
+                      deleteAccount();
+                    }
+                  }}
+                >
+                  Delete account
+                </button>
+              </div>
+            ) : (
+              <div className="account-settings-row">
+                <div className="account-info">
+                  <strong>You are using AIDEN as a guest.</strong>
+                  <small>Sign in with Google to save your chats to the cloud and use them on other devices.</small>
+                </div>
+                <button type="button" className="primary-button small" onClick={signInWithGoogle}>
+                  <span className="google-g" aria-hidden="true">G</span>
+                  Continue with Google
+                </button>
+              </div>
+            )}
+          </section>
+
           <section className="settings-section">
             <h3>Provider configuration</h3>
             <div className="field-row">

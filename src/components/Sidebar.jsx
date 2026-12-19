@@ -2,7 +2,7 @@ import { useMemo, useEffect } from 'react';
 import { useApp } from '../context/ChatContext';
 import { groupConversations, conversationMatches } from '../utils/conversations';
 import { formatDayLabel } from '../utils/format';
-import { MessageSquarePlus, Search, Trash2, X, Pencil, Check, Settings as SettingsIcon } from 'lucide-react';
+import { MessageSquarePlus, Search, Trash2, X, Pencil, Check, Settings as SettingsIcon, LogOut } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Sidebar() {
@@ -18,6 +18,10 @@ export default function Sidebar() {
     clearAllConversations,
     setSidebarOpen,
     setSettingsOpen,
+    user,
+    signInWithGoogle,
+    signOutUser,
+    saveChat,
   } = useApp();
   const [editingId, setEditingId] = useState(null);
   const [draftTitle, setDraftTitle] = useState('');
@@ -150,6 +154,35 @@ export default function Sidebar() {
             </ul>
           </section>
         ))}
+      </div>
+
+      <div className="sidebar-account">
+        {user ? (
+          <div className="account-row">
+            {user.photoURL ? (
+              <img className="account-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+            ) : (
+              <span className="account-avatar account-avatar-fallback">{user.displayName?.charAt(0)?.toUpperCase() || 'A'}</span>
+            )}
+            <div className="account-info">
+              <strong>{user.displayName || 'Google user'}</strong>
+              <small>{user.email}</small>
+            </div>
+            <button type="button" className="icon-button small" aria-label="Log out" onClick={signOutUser}>
+              <LogOut size={15} />
+            </button>
+          </div>
+        ) : (
+          <div className="guest-actions">
+            <button type="button" className="primary-button small" onClick={signInWithGoogle}>
+              <span className="google-g" aria-hidden="true">G</span>
+              Continue with Google
+            </button>
+            <button type="button" className="ghost-button small" onClick={saveChat}>
+              Save chat
+            </button>
+          </div>
+        )}
       </div>
 
       <div className="sidebar-footer">

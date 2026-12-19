@@ -24,11 +24,18 @@ import {
   saveConversations,
   loadActiveId,
   saveActiveId,
-  clearStoredAppData,
 } from '../utils/storage';
 import { downloadTextFile, fileTimestamp } from '../utils/download';
 import { copyText } from '../utils/copy';
 import { generateResponse, testProviderConnection } from '../services/aiManager';
+import { onAuthStateChanged, signInWithPopup, signOut, deleteUser } from 'firebase/auth';
+import { auth, googleProvider, isFirebaseConfigured } from '../services/firebase';
+import {
+  fetchCloudConversations,
+  saveCloudConversation,
+  deleteCloudConversation,
+  deleteAllCloudConversations,
+} from '../services/cloud';
 import { PROVIDERS, MAX_MESSAGE_LENGTH, MAX_TITLE_LENGTH } from '../utils/constants';
 import { sanitizeSettings } from '../utils/storage';
 import { idbGet, idbSet, idbDelete } from '../utils/idb';
@@ -45,6 +52,11 @@ const initialState = {
   ui: { sidebarOpen: false, settingsOpen: false },
   toasts: [],
   searchQuery: '',
+  user: null,
+  authReady: false,
+  loginPromptOpen: false,
+  migrationPromptOpen: false,
+  migrationGuestConversations: [],
 };
 
 function init() {
@@ -169,6 +181,29 @@ function reducer(state, action) {
         conversations: [...action.conversations, ...state.conversations].slice(0, 500),
         activeId: action.conversations[0]?.id || state.activeId,
       };
+    case 'SET_CONVERSATIONS':
+      return {
+        ...state,
+        conversations: action.conversations,
+        activeId: action.activeId !== undefined ? action.activeId : action.conversations[0]?.id || null,
+      };
+    case 'SET_USER':
+      return { ...state, user: action.user };
+    case 'SET_AUTH_READY':
+      return { ...state, authReady: true };
+    case 'SET_LOGIN_PROMPT':
+      return { ...state, loginPromptOpen: action.open };
+    case 'SET_MIGRATION_PROMPT':
+      return {
+        ...state,
+        migrationPromptOpen: action.open,
+        migrationGuestConversations: action.conversations || [],
+      };
+    case 'SET_GUEST_DATA':
+      return {
+        ...state,
+        ...action.data,
+      };
     default:
       return state;
   }
@@ -184,14 +219,6 @@ export function ChatProvider({ children }) {
     () => state.conversations.find((conversation) => conversation.id === state.activeId) || null,
     [state.conversations, state.activeId],
   );
-
-  useEffect(() => {
-    saveConversations(state.conversations);
-  }, [state.conversations]);
-
-  useEffect(() => {
-    saveActiveId(state.activeId);
-  }, [state.activeId]);
 
   useEffect(() => {
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
@@ -284,6 +311,180 @@ export function ChatProvider({ children }) {
     }
     dispatch({ type: 'REMOVE_TOAST', id });
   }, []);
+
+  const cloudSyncedRef = useRef(new Map());
+  const cloudTimerRef = useRef(null);
+
+  useEffect(() => {
+    if (!auth || !isFirebaseConfigured) {
+      dispatch({ type: 'SET_AUTH_READY' });
+      return undefined;
+    }
+    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
+      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
+      cloudSyncedRef.current.clear();
+      if (nextUser) {
+        dispatch({
+          type: 'SET_USER',
+          user: {
+            uid: nextUser.uid,
+            displayName: nextUser.displayName || '',
+            email: nextUser.email || '',
+            photoURL: nextUser.photoURL || '',
+          },
+        });
+        dispatch({ type: 'SET_AUTH_READY' });
+        try {
+          const cloud = await fetchCloudConversations(nextUser.uid);
+          cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
+          const guest = loadConversations();
+          dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: cloud[0]?.id || null });
+          if (guest.length) {
+            dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
+          }
+        } catch {
+          dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
+          addToast('Could not load cloud chats. Check your connection and Firestore rules.', 'error');
+        }
+      } else {
+        dispatch({ type: 'SET_USER', user: null });
+        dispatch({ type: 'SET_AUTH_READY' });
+        dispatch({ type: 'SET_LOGIN_PROMPT', open: false });
+        dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
+        const guest = loadConversations();
+        const activeId = loadActiveId();
+        dispatch({
+          type: 'SET_CONVERSATIONS',
+          conversations: guest,
+          activeId: guest.some((item) => item.id === activeId) ? activeId : guest[0]?.id || null,
+        });
+      }
+    });
+    return () => unsubscribe();
+  }, [addToast]);
+
+  useEffect(() => {
+    if (state.user) return;
+    saveConversations(state.conversations);
+  }, [state.conversations, state.user]);
+
+  useEffect(() => {
+    if (state.user) return;
+    saveActiveId(state.activeId);
+  }, [state.activeId, state.user]);
+
+  useEffect(() => {
+    if (!state.user) return undefined;
+    if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
+    cloudTimerRef.current = setTimeout(async () => {
+      const uid = state.user.uid;
+      const currentIds = new Set(state.conversations.map((conversation) => conversation.id));
+      for (const id of Array.from(cloudSyncedRef.current.keys())) {
+        if (!currentIds.has(id)) {
+          cloudSyncedRef.current.delete(id);
+          deleteCloudConversation(uid, id).catch(() => {});
+        }
+      }
+      for (const conversation of state.conversations) {
+        const serialized = JSON.stringify(conversation);
+        if (cloudSyncedRef.current.get(conversation.id) === serialized) continue;
+        cloudSyncedRef.current.set(conversation.id, serialized);
+        try {
+          await saveCloudConversation(uid, conversation);
+        } catch {
+          cloudSyncedRef.current.delete(conversation.id);
+        }
+      }
+    }, 800);
+    return () => {
+      if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
+    };
+  }, [state.conversations, state.user]);
+
+  useEffect(() => {
+    if (!state.authReady || state.user || !isFirebaseConfigured) return;
+    const totalMessages = state.conversations.reduce((sum, conversation) => sum + (conversation.messages?.length || 0), 0);
+    if (totalMessages < 4) return;
+    try {
+      if (window.localStorage.getItem('aiden.loginReminderShown.v1')) return;
+      window.localStorage.setItem('aiden.loginReminderShown.v1', '1');
+    } catch {
+      // Ignore storage failures.
+    }
+    dispatch({ type: 'SET_LOGIN_PROMPT', open: true });
+  }, [state.conversations, state.user, state.authReady]);
+
+  const openLoginPrompt = useCallback(() => dispatch({ type: 'SET_LOGIN_PROMPT', open: true }), []);
+  const closeLoginPrompt = useCallback(() => dispatch({ type: 'SET_LOGIN_PROMPT', open: false }), []);
+
+  const signInWithGoogle = useCallback(async () => {
+    if (!auth || !isFirebaseConfigured) {
+      addToast('Google login is not configured. Add Firebase environment variables.', 'error');
+      return;
+    }
+    try {
+      await signInWithPopup(auth, googleProvider);
+      dispatch({ type: 'SET_LOGIN_PROMPT', open: false });
+    } catch (error) {
+      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
+      addToast(error?.message || 'Google sign-in failed.', 'error');
+    }
+  }, [addToast]);
+
+  const signOutUser = useCallback(async () => {
+    if (!auth) return;
+    try {
+      await signOut(auth);
+    } catch (error) {
+      addToast(error?.message || 'Could not sign out.', 'error');
+    }
+  }, [addToast]);
+
+  const deleteAccount = useCallback(async () => {
+    if (!auth?.currentUser) return;
+    try {
+      await deleteAllCloudConversations(auth.currentUser.uid);
+      await deleteUser(auth.currentUser);
+      addToast('Account and cloud chats deleted.', 'success');
+    } catch (error) {
+      addToast(error?.message || 'Could not delete account. Sign in again and retry.', 'error');
+    }
+  }, [addToast]);
+
+  const importGuestConversations = useCallback(async () => {
+    if (!state.user) return;
+    const guest = state.migrationGuestConversations;
+    const existingIds = new Set(state.conversations.map((conversation) => conversation.id));
+    const toAdd = guest.filter((conversation) => !existingIds.has(conversation.id));
+    try {
+      for (const conversation of toAdd) {
+        await saveCloudConversation(state.user.uid, conversation);
+      }
+      const merged = [...toAdd, ...state.conversations].slice(0, 500);
+      dispatch({ type: 'SET_CONVERSATIONS', conversations: merged, activeId: merged[0]?.id || null });
+      saveConversations([]);
+      saveActiveId(null);
+      dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
+      addToast(
+        toAdd.length ? `Imported ${toAdd.length} guest conversation${toAdd.length === 1 ? '' : 's'}.` : 'Guest chats are already in your account.',
+        'success',
+      );
+    } catch (error) {
+      addToast(error?.message || 'Could not import guest chats. They are still saved in this browser.', 'error');
+    }
+  }, [state.user, state.migrationGuestConversations, state.conversations, addToast]);
+
+  const dismissMigration = useCallback(() => {
+    dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
+  }, []);
+
+  const saveChat = useCallback(() => {
+    if (state.user) {
+      addToast('Your chats are saved to your account.', 'success');
+    } else {
+      dispatch({ type: 'SET_LOGIN_PROMPT', open: true });
+    }
+  }, [state.user, addToast]);
 
   const stopGeneration = useCallback(() => {
     abortRef.current?.abort();
@@ -615,12 +816,23 @@ export function ChatProvider({ children }) {
     addToast('Conversation deleted.', 'info');
   }, [state.generation, stopGeneration, addToast]);
 
-  const clearAllConversations = useCallback(() => {
+  const clearAllConversations = useCallback(async () => {
     stopGeneration();
-    clearStoredAppData();
+    if (state.user) {
+      try {
+        await deleteAllCloudConversations(state.user.uid);
+        cloudSyncedRef.current.clear();
+      } catch {
+        addToast('Could not clear cloud conversations.', 'error');
+        return;
+      }
+    } else {
+      saveConversations([]);
+      saveActiveId(null);
+    }
     dispatch({ type: 'CLEAR_CONVERSATIONS' });
     addToast('All conversations cleared.', 'info');
-  }, [stopGeneration, addToast]);
+  }, [state.user, stopGeneration, addToast]);
 
   const saveSettings = useCallback((next) => {
     dispatch({ type: 'SET_SETTINGS', settings: next });
@@ -715,6 +927,14 @@ export function ChatProvider({ children }) {
       setSettingsOpen,
       setSearchQuery,
       removeToast,
+      openLoginPrompt,
+      closeLoginPrompt,
+      signInWithGoogle,
+      signOutUser,
+      deleteAccount,
+      importGuestConversations,
+      dismissMigration,
+      saveChat,
     }),
     [
       state,
@@ -739,6 +959,14 @@ export function ChatProvider({ children }) {
       setSidebarOpen,
       setSettingsOpen,
       setSearchQuery,
+      openLoginPrompt,
+      closeLoginPrompt,
+      signInWithGoogle,
+      signOutUser,
+      deleteAccount,
+      importGuestConversations,
+      dismissMigration,
+      saveChat,
     ],
   );
 

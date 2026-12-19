@@ -80,6 +80,32 @@ Default models:
 - Groq: `openai/gpt-oss-120b`
 - OpenRouter: `~openai/gpt-sol-latest`
 
+## Google login and cloud chat history (Firebase)
+
+AIDEN works without an account. Guests can chat normally, and guest chats stay in this browser's LocalStorage. Google login is optional.
+
+To enable Google login and cloud chat history:
+
+1. Create a Firebase project at https://console.firebase.google.com.
+2. In Firebase Console, open **Authentication > Sign-in method** and enable **Google**.
+3. Open **Firestore Database** and create a database.
+4. Copy the web app config values into `.env`:
+
+```bash
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+5. In Firebase Console, open **Firestore Database > Rules** and paste the contents of `firestore.rules`.
+6. In Firebase Console, open **Authentication > Settings > Authorized domains** and add your deployed domain (and `localhost` for local testing).
+7. Restart the dev server after editing `.env`.
+
+Firestore stores each user's conversations under `users/{uid}/conversations/{conversationId}`. The rules allow a user to read and write only their own documents. Guests can import their local chats after login. Guest chats are not deleted until the import succeeds.
+
 ## Security warning
 
 AIDEN has no backend. API keys are stored only in the browser and are sent directly from the browser to each provider. Anyone with access to this browser can read saved keys. Do not use AIDEN on a shared device. Prefer restricted keys and do not commit keys to the repository.
