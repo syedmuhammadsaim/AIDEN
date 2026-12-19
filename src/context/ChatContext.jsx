@@ -20,9 +20,7 @@ import {
 import {
   loadSettings,
   saveSettings as persistSettings,
-  loadConversations,
   saveConversations,
-  loadActiveId,
   saveActiveId,
 } from '../utils/storage';
 import { downloadTextFile, fileTimestamp } from '../utils/download';
@@ -60,16 +58,11 @@ const initialState = {
 };
 
 function init() {
-  const conversations = loadConversations();
-  const activeId = loadActiveId();
-  const resolvedActive = conversations.some((item) => item.id === activeId)
-    ? activeId
-    : conversations[0]?.id || null;
   const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 769px)').matches;
   return {
     ...initialState,
-    conversations,
-    activeId: resolvedActive,
+    conversations: [],
+    activeId: null,
     settings: loadSettings(),
     ui: { sidebarOpen: desktop, settingsOpen: false },
   };
@@ -314,6 +307,11 @@ export function ChatProvider({ children }) {
 
   const cloudSyncedRef = useRef(new Map());
   const cloudTimerRef = useRef(null);
+  const conversationsRef = useRef(state.conversations);
+
+  useEffect(() => {
+    conversationsRef.current = state.conversations;
+  }, [state.conversations]);
 
   useEffect(() => {
     if (!auth || !isFirebaseConfigured) {
@@ -337,7 +335,7 @@ export function ChatProvider({ children }) {
         try {
           const cloud = await fetchCloudConversations(nextUser.uid);
           cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
-          const guest = loadConversations();
+          const guest = conversationsRef.current;
           dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: cloud[0]?.id || null });
           if (guest.length) {
             dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
@@ -351,27 +349,13 @@ export function ChatProvider({ children }) {
         dispatch({ type: 'SET_AUTH_READY' });
         dispatch({ type: 'SET_LOGIN_PROMPT', open: false });
         dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
-        const guest = loadConversations();
-        const activeId = loadActiveId();
-        dispatch({
-          type: 'SET_CONVERSATIONS',
-          conversations: guest,
-          activeId: guest.some((item) => item.id === activeId) ? activeId : guest[0]?.id || null,
-        });
+        saveConversations([]);
+        saveActiveId(null);
+        dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
       }
     });
     return () => unsubscribe();
   }, [addToast]);
-
-  useEffect(() => {
-    if (state.user) return;
-    saveConversations(state.conversations);
-  }, [state.conversations, state.user]);
-
-  useEffect(() => {
-    if (state.user) return;
-    saveActiveId(state.activeId);
-  }, [state.activeId, state.user]);
 
   useEffect(() => {
     if (!state.user) return undefined;

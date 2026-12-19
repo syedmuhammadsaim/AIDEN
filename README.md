@@ -82,7 +82,7 @@ Default models:
 
 ## Google login and cloud chat history (Firebase)
 
-AIDEN works without an account. Guests can chat normally, and guest chats stay in this browser's LocalStorage. Google login is optional.
+AIDEN works without an account. Guests can chat normally. Guest chats stay only in the current browser session and are not saved to chat history or the cloud. Google login is optional.
 
 To enable Google login and cloud chat history:
 
@@ -104,7 +104,7 @@ VITE_FIREBASE_APP_ID=
 6. In Firebase Console, open **Authentication > Settings > Authorized domains** and add your deployed domain (and `localhost` for local testing).
 7. Restart the dev server after editing `.env`.
 
-Firestore stores each user's conversations under `users/{uid}/conversations/{conversationId}`. The rules allow a user to read and write only their own documents. Guests can import their local chats after login. Guest chats are not deleted until the import succeeds.
+Firestore stores each user's conversations under `users/{uid}/conversations/{conversationId}`. The rules allow a user to read and write only their own documents. Guests can import their current session chats after login. Guest chats are not deleted until the import succeeds.
 
 ## Security warning
 
