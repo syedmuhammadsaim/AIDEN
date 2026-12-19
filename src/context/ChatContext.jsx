@@ -19,7 +19,7 @@ import {
 } from '../utils/conversations';
 import {
   loadSettings,
-  saveSettings,
+  saveSettings as persistSettings,
   loadConversations,
   saveConversations,
   loadActiveId,
@@ -196,7 +196,7 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
     settingsTimer.current = setTimeout(() => {
-      saveSettings(state.settings);
+      persistSettings(state.settings);
     }, 100);
     return () => {
       if (settingsTimer.current) clearTimeout(settingsTimer.current);
@@ -214,7 +214,7 @@ export function ChatProvider({ children }) {
         clearTimeout(settingsTimer.current);
         settingsTimer.current = null;
       }
-      saveSettings(settingsRef.current);
+      persistSettings(settingsRef.current);
     };
     window.addEventListener('beforeunload', flush);
     return () => {
