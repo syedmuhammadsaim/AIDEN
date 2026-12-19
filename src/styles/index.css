@@ -473,6 +473,13 @@ button:disabled {
   align-items: stretch;
 }
 
+.message-author {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted);
+  padding-left: 2px;
+}
+
 .message-content {
   width: fit-content;
   max-width: 75%;

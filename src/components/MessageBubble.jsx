@@ -6,6 +6,7 @@ import { Copy, RotateCcw, Pencil, Check, X, AlertTriangle } from 'lucide-react';
 
 export default function MessageBubble({ message, showTimestamp }) {
   const { regenerate, editAndResend, copyResponse, generation, settings } = useApp();
+  const companionName = settings?.companion?.name?.trim() || 'AIDEN';
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.content);
   const isUser = message.role === 'user';
@@ -22,10 +23,11 @@ export default function MessageBubble({ message, showTimestamp }) {
     <article className={`message ${isUser ? 'user' : 'assistant'} ${message.pending ? 'pending' : ''}`}>
       <div className="message-avatar" aria-hidden="true">
         {isUser ? 'You' : settings?.companion?.avatar ? (
-          <img className="message-avatar-image" src={settings.companion.avatar} alt="Companion avatar" />
-        ) : 'AI'}
+          <img className="message-avatar-image" src={settings.companion.avatar} alt={`${companionName} avatar`} />
+        ) : companionName.charAt(0).toUpperCase()}
       </div>
       <div className="message-body">
+        {isAssistant && <span className="message-author">{companionName}</span>}
         {editing ? (
           <div className="edit-box">
             <textarea
@@ -45,7 +47,7 @@ export default function MessageBubble({ message, showTimestamp }) {
         ) : (
           <div className="message-content">
             {message.pending && !message.content ? (
-              <div className="typing-indicator" aria-label="AIDEN is typing">
+              <div className="typing-indicator" aria-label={`${companionName} is typing`}>
                 <span />
                 <span />
                 <span />

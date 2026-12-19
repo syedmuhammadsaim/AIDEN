@@ -13,7 +13,7 @@ const DEFAULT_AVATARS = [
 export default function CompanionSetup() {
   const { settings, saveSettings, addToast } = useApp();
   const fileInputRef = useRef(null);
-  const [name, setName] = useState(settings.companion?.name || 'AIDEN');
+  const [name, setName] = useState(settings.companion?.name || '');
   const [personality, setPersonality] = useState(settings.companion?.personality || 'friendly');
   const [avatar, setAvatar] = useState(settings.companion?.avatar || '');
   const [error, setError] = useState('');
@@ -39,11 +39,7 @@ export default function CompanionSetup() {
   };
 
   const handleSave = () => {
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError('Please enter a companion name.');
-      return;
-    }
+    const trimmed = name.trim() || 'AIDEN';
     saveSettings({
       ...settings,
       companion: {
@@ -75,8 +71,8 @@ export default function CompanionSetup() {
         </div>
 
         <label>
-          Companion name
-          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="AIDEN" />
+          Companion name (second name)
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="e.g. Alex, Sara, Nova" />
         </label>
 
         <div className="companion-avatar-section">
