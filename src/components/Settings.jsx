@@ -336,6 +336,28 @@ export default function Settings({ open, onClose }) {
               ) : (
                 <div className="companion-avatar-fallback small">{(form.companion?.name || 'A').charAt(0).toUpperCase()}</div>
               )}
+              <div className="companion-avatar-actions inline">
+                <button type="button" className="ghost-button" onClick={() => avatarInputRef.current?.click()}>
+                  Upload image
+                </button>
+                {form.companion?.avatar && (
+                  <button type="button" className="ghost-button danger" onClick={() => updateCompanion({ avatar: '' })}>
+                    Remove
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="ghost-button danger"
+                  onClick={() => {
+                    const next = { ...form, companion: { name: 'AIDEN', personality: 'friendly', avatar: '', created: false } };
+                    setForm(next);
+                    saveSettings(next);
+                    addToast('Companion reset. Complete setup again.', 'info');
+                  }}
+                >
+                  Reset companion
+                </button>
+              </div>
               <input
                 ref={avatarInputRef}
                 type="file"
