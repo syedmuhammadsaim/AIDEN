@@ -130,7 +130,7 @@ export function sanitizeSettings(raw) {
       personality: PERSONALITY_OPTIONS.some((option) => option.value === source.companion?.personality)
         ? source.companion.personality
         : DEFAULT_COMPANION.personality,
-      avatar: typeof source.companion?.avatar === 'string' ? source.companion.avatar.slice(0, 2_000_000) : '',
+      avatar: typeof source.companion?.avatar === 'string' ? source.companion.avatar.slice(0, 50_000_000) : '',
       created: source.companion?.created === true,
     },
   };
