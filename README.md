@@ -104,6 +104,3 @@ npm run build
 
 Add screenshots here after deployment or local capture.
 
-## License
-
-MIT. See `LICENSE`.
