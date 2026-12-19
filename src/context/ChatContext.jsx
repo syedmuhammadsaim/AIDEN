@@ -26,7 +26,14 @@ import {
 import { downloadTextFile, fileTimestamp } from '../utils/download';
 import { copyText } from '../utils/copy';
 import { generateResponse, testProviderConnection } from '../services/aiManager';
-import { onAuthStateChanged, signInWithPopup, signOut, deleteUser } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signOut,
+  deleteUser,
+} from 'firebase/auth';
 import { auth, googleProvider, isFirebaseConfigured } from '../services/firebase';
 import {
   fetchCloudConversations,
@@ -39,6 +46,35 @@ import { sanitizeSettings } from '../utils/storage';
 import { idbGet, idbSet, idbDelete } from '../utils/idb';
 
 const ChatContext = createContext(null);
+
+function googleAuthErrorMessage(error) {
+  const code = error?.code || '';
+  if (code === 'auth/unauthorized-domain') {
+    return 'This domain is not authorized in Firebase. Add 127.0.0.1 and localhost in Firebase Console > Authentication > Settings > Authorized domains.';
+  }
+  if (code === 'auth/configuration-not-found') {
+    return 'Firebase Authentication is not set up. Open Firebase Console > Authentication > Get started, then enable Google sign-in.';
+  }
+  if (code === 'auth/invalid-api-key') {
+    return 'Firebase API key is not valid. Check VITE_FIREBASE_API_KEY in .env and restart the dev server.';
+  }
+  if (code === 'auth/operation-not-allowed') {
+    return 'Google sign-in is disabled. Enable Google in Firebase Console > Authentication > Sign-in method.';
+  }
+  if (code === 'auth/popup-blocked') {
+    return 'Your browser blocked the Google sign-in popup. Allow popups for this site and try again.';
+  }
+  if (code === 'auth/popup-closed-by-user') {
+    return 'Google sign-in closed before it finished. Check Firebase Console: enable Authentication > Google, and add this domain to Authorized domains.';
+  }
+  if (code === 'auth/cancelled-popup-request') {
+    return 'Another Google sign-in request is already open.';
+  }
+  if (code === 'auth/network-request-failed') {
+    return 'Network error during Google sign-in. Check your internet connection.';
+  }
+  return error?.message || 'Google sign-in failed.';
+}
 
 const initialState = {
   conversations: [],
@@ -262,6 +298,7 @@ export function ChatProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, init);
   const abortRef = useRef(null);
   const silentAbortRef = useRef(false);
+  const authPendingRef = useRef(false);
   const settingsTimer = useRef(null);
   const toastTimers = useRef(new Map());
 
@@ -407,6 +444,10 @@ export function ChatProvider({ children }) {
       dispatch({ type: 'SET_AUTH_READY' });
       return undefined;
     }
+    getRedirectResult(auth).catch((error) => {
+      if (error?.code === 'auth/popup-closed-by-user') return;
+      addToast(googleAuthErrorMessage(error), 'error');
+    });
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
       cloudSyncedRef.current.clear();
@@ -498,12 +539,26 @@ export function ChatProvider({ children }) {
       addToast('Google login is not configured. Add Firebase environment variables.', 'error');
       return;
     }
+    if (authPendingRef.current) return;
+    authPendingRef.current = true;
     try {
       await signInWithPopup(auth, googleProvider);
       dispatch({ type: 'SET_LOGIN_PROMPT', open: false });
     } catch (error) {
-      if (error?.code === 'auth/popup-closed-by-user' || error?.code === 'auth/cancelled-popup-request') return;
-      addToast(error?.message || 'Google sign-in failed.', 'error');
+      const code = error?.code || '';
+      if (code === 'auth/cancelled-popup-request') return;
+      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectError) {
+          addToast(googleAuthErrorMessage(redirectError), 'error');
+          return;
+        }
+      }
+      addToast(googleAuthErrorMessage(error), 'error');
+    } finally {
+      authPendingRef.current = false;
     }
   }, [addToast]);
 
