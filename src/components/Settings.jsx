@@ -186,7 +186,6 @@ export default function Settings({ open, onClose }) {
                 <div className="provider-card" key={id}>
                   <div className="provider-card-header">
                     <div>
-                      <strong>{provider.label}</strong>
                     </div>
                     <a href={provider.keyUrl} target="_blank" rel="noreferrer noopener">
                       Get key
