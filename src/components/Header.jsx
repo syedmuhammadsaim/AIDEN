@@ -7,7 +7,6 @@ export default function Header() {
 
   return (
     <header className="app-header">
-      <img className="brand-mark header-logo" src="/logo.svg" alt="AIDEN logo" />
       <button
         type="button"
         className="icon-button"
