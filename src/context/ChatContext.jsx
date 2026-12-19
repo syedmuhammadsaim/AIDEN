@@ -68,13 +68,12 @@ function reducer(state, action) {
     case 'SET_ACTIVE':
       return { ...state, activeId: action.id };
     case 'NEW_CHAT':
-      return { ...state, activeId: null, ui: { ...state.ui, sidebarOpen: false } };
+      return { ...state, activeId: null };
     case 'ADD_CONVERSATION':
       return {
         ...state,
         conversations: [action.conversation, ...state.conversations].slice(0, 500),
         activeId: action.conversation.id,
-        ui: { ...state.ui, sidebarOpen: false },
       };
     case 'RENAME_CONVERSATION':
       return {
