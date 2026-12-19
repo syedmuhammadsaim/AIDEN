@@ -57,7 +57,6 @@ export default function ChatInput() {
           )}
         </div>
       </div>
-      <p className="input-hint">Enter to send · Shift+Enter for a new line</p>
     </footer>
   );
 }
