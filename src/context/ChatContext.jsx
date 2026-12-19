@@ -43,6 +43,9 @@ const ChatContext = createContext(null);
 const initialState = {
   conversations: [],
   activeId: null,
+  incognito: false,
+  incognitoConversations: [],
+  activeIncognitoId: null,
   settings: loadSettings(),
   generation: null,
   error: null,
@@ -68,39 +71,63 @@ function init() {
   };
 }
 
-function reducer(state, action) {
+function getActiveCollection(state, action) {
+  const useIncognito = action?.incognito !== undefined ? action.incognito : state.incognito;
+  return useIncognito
+    ? { conversations: state.incognitoConversations, activeId: state.activeIncognitoId }
+    : { conversations: state.conversations, activeId: state.activeId };
+}
+
+function updateActiveCollection(state, conversations, activeId, action) {
+  const useIncognito = action?.incognito !== undefined ? action.incognito : state.incognito;
+  if (useIncognito) {
+    return { ...state, incognitoConversations: conversations, activeIncognitoId: activeId };
+  }
+  return { ...state, conversations, activeId };
+}
+
+export function reducer(state, action) {
   switch (action.type) {
     case 'SET_ACTIVE':
-      return { ...state, activeId: action.id };
+      return state.incognito
+        ? { ...state, activeIncognitoId: action.id }
+        : { ...state, activeId: action.id };
     case 'NEW_CHAT':
+      if (state.incognito) {
+        return { ...state, incognitoConversations: [], activeIncognitoId: null };
+      }
       return { ...state, activeId: null };
-    case 'ADD_CONVERSATION':
-      return {
-        ...state,
-        conversations: [action.conversation, ...state.conversations].slice(0, 500),
-        activeId: action.conversation.id,
-      };
-    case 'RENAME_CONVERSATION':
-      return {
-        ...state,
-        conversations: state.conversations.map((conversation) =>
+    case 'ADD_CONVERSATION': {
+      const { conversations } = getActiveCollection(state, action);
+      return updateActiveCollection(state, [action.conversation, ...conversations].slice(0, 500), action.conversation.id, action);
+    }
+    case 'RENAME_CONVERSATION': {
+      const { conversations, activeId } = getActiveCollection(state, action);
+      return updateActiveCollection(
+        state,
+        conversations.map((conversation) =>
           conversation.id === action.id
             ? { ...conversation, title: action.title, titleEdited: true, updatedAt: Date.now() }
             : conversation,
         ),
-      };
+        activeId,
+        action,
+      );
+    }
     case 'DELETE_CONVERSATION': {
-      const remaining = state.conversations.filter((conversation) => conversation.id !== action.id);
-      const activeId = state.activeId === action.id ? remaining[0]?.id || null : state.activeId;
-      return { ...state, conversations: remaining, activeId };
+      const { conversations, activeId } = getActiveCollection(state, action);
+      const remaining = conversations.filter((conversation) => conversation.id !== action.id);
+      const nextActiveId = activeId === action.id ? remaining[0]?.id || null : activeId;
+      return updateActiveCollection(state, remaining, nextActiveId, action);
     }
     case 'CLEAR_CONVERSATIONS':
-      return { ...state, conversations: [], activeId: null };
+      return updateActiveCollection(state, [], null, action);
     case 'APPEND_MESSAGES': {
       const now = Date.now();
-      return {
-        ...state,
-        conversations: state.conversations.map((conversation) =>
+      const { conversations, activeId } = getActiveCollection(state, action);
+      return updateActiveCollection(
+        state,
+        conversations.map((conversation) =>
           conversation.id === action.conversationId
             ? {
                 ...conversation,
@@ -112,13 +139,16 @@ function reducer(state, action) {
               }
             : conversation,
         ),
-      };
+        activeId,
+        action,
+      );
     }
     case 'UPDATE_MESSAGE': {
       const now = Date.now();
-      return {
-        ...state,
-        conversations: state.conversations.map((conversation) =>
+      const { conversations, activeId } = getActiveCollection(state, action);
+      return updateActiveCollection(
+        state,
+        conversations.map((conversation) =>
           conversation.id === action.conversationId
             ? {
                 ...conversation,
@@ -129,17 +159,22 @@ function reducer(state, action) {
               }
             : conversation,
         ),
-      };
+        activeId,
+        action,
+      );
     }
     case 'TRIM_AFTER': {
-      return {
-        ...state,
-        conversations: state.conversations.map((conversation) =>
+      const { conversations, activeId } = getActiveCollection(state, action);
+      return updateActiveCollection(
+        state,
+        conversations.map((conversation) =>
           conversation.id === action.conversationId
             ? { ...conversation, messages: conversation.messages.slice(0, action.index + 1) }
             : conversation,
         ),
-      };
+        activeId,
+        action,
+      );
     }
     case 'SET_SETTINGS':
       return { ...state, settings: sanitizeSettings(action.settings) };
@@ -197,6 +232,27 @@ function reducer(state, action) {
         ...state,
         ...action.data,
       };
+    case 'ENTER_INCOGNITO':
+      return {
+        ...state,
+        incognito: true,
+        incognitoConversations: [],
+        activeIncognitoId: null,
+        generation: null,
+        error: null,
+        loginPromptOpen: false,
+        migrationPromptOpen: false,
+        migrationGuestConversations: [],
+      };
+    case 'EXIT_INCOGNITO':
+      return {
+        ...state,
+        incognito: false,
+        incognitoConversations: [],
+        activeIncognitoId: null,
+        generation: null,
+        error: null,
+      };
     default:
       return state;
   }
@@ -205,13 +261,18 @@ function reducer(state, action) {
 export function ChatProvider({ children }) {
   const [state, dispatch] = useReducer(reducer, undefined, init);
   const abortRef = useRef(null);
+  const silentAbortRef = useRef(false);
   const settingsTimer = useRef(null);
   const toastTimers = useRef(new Map());
 
-  const activeConversation = useMemo(
-    () => state.conversations.find((conversation) => conversation.id === state.activeId) || null,
-    [state.conversations, state.activeId],
-  );
+  const activeConversation = useMemo(() => {
+    const conversations = state.incognito ? state.incognitoConversations : state.conversations;
+    const activeId = state.incognito ? state.activeIncognitoId : state.activeId;
+    return conversations.find((conversation) => conversation.id === activeId) || null;
+  }, [state.incognito, state.incognitoConversations, state.activeIncognitoId, state.conversations, state.activeId]);
+
+  const visibleConversations = state.incognito ? state.incognitoConversations : state.conversations;
+  const visibleActiveId = state.incognito ? state.activeIncognitoId : state.activeId;
 
   useEffect(() => {
     if (settingsTimer.current) clearTimeout(settingsTimer.current);
@@ -308,10 +369,38 @@ export function ChatProvider({ children }) {
   const cloudSyncedRef = useRef(new Map());
   const cloudTimerRef = useRef(null);
   const conversationsRef = useRef(state.conversations);
+  const incognitoRef = useRef(state.incognito);
 
   useEffect(() => {
     conversationsRef.current = state.conversations;
   }, [state.conversations]);
+
+  useEffect(() => {
+    incognitoRef.current = state.incognito;
+    if (typeof document !== 'undefined') {
+      document.body.classList.toggle('incognito-active', state.incognito);
+    }
+    return () => {
+      if (typeof document !== 'undefined') {
+        document.body.classList.remove('incognito-active');
+      }
+    };
+  }, [state.incognito]);
+
+  useEffect(() => {
+    const clearIncognitoOnExit = () => {
+      if (!incognitoRef.current) return;
+      abortRef.current?.abort();
+      dispatch({ type: 'EXIT_INCOGNITO' });
+    };
+    window.addEventListener('pagehide', clearIncognitoOnExit);
+    window.addEventListener('beforeunload', clearIncognitoOnExit);
+    return () => {
+      window.removeEventListener('pagehide', clearIncognitoOnExit);
+      window.removeEventListener('beforeunload', clearIncognitoOnExit);
+      clearIncognitoOnExit();
+    };
+  }, []);
 
   useEffect(() => {
     if (!auth || !isFirebaseConfigured) {
@@ -358,7 +447,7 @@ export function ChatProvider({ children }) {
   }, [addToast]);
 
   useEffect(() => {
-    if (!state.user) return undefined;
+    if (!state.user || state.incognito) return undefined;
     if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
     cloudTimerRef.current = setTimeout(async () => {
       const uid = state.user.uid;
@@ -383,10 +472,10 @@ export function ChatProvider({ children }) {
     return () => {
       if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
     };
-  }, [state.conversations, state.user]);
+  }, [state.conversations, state.user, state.incognito]);
 
   useEffect(() => {
-    if (!state.authReady || state.user || !isFirebaseConfigured) return;
+    if (state.incognito || !state.authReady || state.user || !isFirebaseConfigured) return;
     const totalMessages = state.conversations.reduce((sum, conversation) => sum + (conversation.messages?.length || 0), 0);
     if (totalMessages < 4) return;
     try {
@@ -396,9 +485,12 @@ export function ChatProvider({ children }) {
       // Ignore storage failures.
     }
     dispatch({ type: 'SET_LOGIN_PROMPT', open: true });
-  }, [state.conversations, state.user, state.authReady]);
+  }, [state.conversations, state.user, state.authReady, state.incognito]);
 
-  const openLoginPrompt = useCallback(() => dispatch({ type: 'SET_LOGIN_PROMPT', open: true }), []);
+  const openLoginPrompt = useCallback(() => {
+    if (state.incognito) return;
+    dispatch({ type: 'SET_LOGIN_PROMPT', open: true });
+  }, [state.incognito]);
   const closeLoginPrompt = useCallback(() => dispatch({ type: 'SET_LOGIN_PROMPT', open: false }), []);
 
   const signInWithGoogle = useCallback(async () => {
@@ -463,12 +555,16 @@ export function ChatProvider({ children }) {
   }, []);
 
   const saveChat = useCallback(() => {
+    if (state.incognito) {
+      addToast('Incognito chats are not saved.', 'info');
+      return;
+    }
     if (state.user) {
       addToast('Your chats are saved to your account.', 'success');
     } else {
       dispatch({ type: 'SET_LOGIN_PROMPT', open: true });
     }
-  }, [state.user, addToast]);
+  }, [state.user, state.incognito, addToast]);
 
   const stopGeneration = useCallback(() => {
     abortRef.current?.abort();
@@ -487,7 +583,7 @@ export function ChatProvider({ children }) {
   }, []);
 
   const runGeneration = useCallback(
-    async (conversationId, baseMessages, assistantId) => {
+    async (conversationId, baseMessages, assistantId, targetIncognito = false) => {
       const settings = state.settings;
       const controller = new AbortController();
       abortRef.current = controller;
@@ -523,6 +619,7 @@ export function ChatProvider({ children }) {
             accumulated = safeFull;
             dispatch({
               type: 'UPDATE_MESSAGE',
+              incognito: targetIncognito,
               conversationId,
               messageId: assistantId,
               patch: {
@@ -548,6 +645,7 @@ export function ChatProvider({ children }) {
             if (event.type === 'provider-start') {
               dispatch({
                 type: 'UPDATE_MESSAGE',
+                incognito: targetIncognito,
                 conversationId,
                 messageId: assistantId,
                 patch: { provider: event.provider, model: event.model, pending: true },
@@ -559,6 +657,7 @@ export function ChatProvider({ children }) {
             if (event.type === 'provider-success') {
               dispatch({
                 type: 'UPDATE_MESSAGE',
+                incognito: targetIncognito,
                 conversationId,
                 messageId: assistantId,
                 patch: { provider: event.provider, model: event.model },
@@ -585,6 +684,7 @@ export function ChatProvider({ children }) {
 
         dispatch({
           type: 'UPDATE_MESSAGE',
+          incognito: targetIncognito,
           conversationId,
           messageId: assistantId,
           patch: {
@@ -610,6 +710,7 @@ export function ChatProvider({ children }) {
         const partial = accumulated.trim() ? accumulated : '';
         dispatch({
           type: 'UPDATE_MESSAGE',
+          incognito: targetIncognito,
           conversationId,
           messageId: assistantId,
           patch: {
@@ -631,10 +732,14 @@ export function ChatProvider({ children }) {
             },
           });
         }
-        dispatch({ type: 'SET_ERROR', error: { title: error.title, message: error.message } });
-        addToast(error.message, 'error');
+        const silentAbort = error.kind === 'aborted' && silentAbortRef.current;
+        if (!silentAbort) {
+          dispatch({ type: 'SET_ERROR', error: { title: error.title, message: error.message } });
+          addToast(error.message, 'error');
+        }
       } finally {
         abortRef.current = null;
+        silentAbortRef.current = false;
         dispatch({ type: 'CLEAR_GENERATION' });
       }
     },
@@ -654,11 +759,12 @@ export function ChatProvider({ children }) {
         return;
       }
 
-      let conversationId = state.activeId;
-      let conversation = state.conversations.find((item) => item.id === conversationId);
+      const targetIncognito = state.incognito;
+      let conversationId = visibleActiveId;
+      let conversation = visibleConversations.find((item) => item.id === conversationId);
       if (!conversation) {
         const created = createConversation();
-        dispatch({ type: 'ADD_CONVERSATION', conversation: created });
+        dispatch({ type: 'ADD_CONVERSATION', conversation: created, incognito: targetIncognito });
         conversation = created;
         conversationId = created.id;
       }
@@ -682,6 +788,7 @@ export function ChatProvider({ children }) {
 
       dispatch({
         type: 'APPEND_MESSAGES',
+        incognito: targetIncognito,
         conversationId,
         messages: [userMessage, assistantMessage],
         title,
@@ -691,14 +798,14 @@ export function ChatProvider({ children }) {
         role: message.role,
         content: message.content,
       }));
-      await runGeneration(conversationId, apiMessages, assistantMessage.id);
+      await runGeneration(conversationId, apiMessages, assistantMessage.id, targetIncognito);
     },
-    [state.activeId, state.conversations, state.generation, createConversation, runGeneration, addToast],
+    [visibleActiveId, visibleConversations, state.generation, state.incognito, createConversation, runGeneration, addToast],
   );
 
   const regenerate = useCallback(
     async (assistantMessageId) => {
-      const conversation = state.conversations.find((item) => item.id === state.activeId);
+      const conversation = visibleConversations.find((item) => item.id === visibleActiveId);
       if (!conversation || state.generation) return;
       const index = conversation.messages.findIndex((message) => message.id === assistantMessageId);
       if (index < 0) return;
@@ -713,6 +820,7 @@ export function ChatProvider({ children }) {
         addToast('There is no user message to regenerate from.', 'error');
         return;
       }
+      const targetIncognito = state.incognito;
       const userMessage = conversation.messages[userIndex];
       const assistantMessage = {
         id: createId('msg_'),
@@ -721,9 +829,10 @@ export function ChatProvider({ children }) {
         createdAt: Date.now(),
         pending: true,
       };
-      dispatch({ type: 'TRIM_AFTER', conversationId: conversation.id, index: userIndex });
+      dispatch({ type: 'TRIM_AFTER', incognito: targetIncognito, conversationId: conversation.id, index: userIndex });
       dispatch({
         type: 'APPEND_MESSAGES',
+        incognito: targetIncognito,
         conversationId: conversation.id,
         messages: [assistantMessage],
       });
@@ -731,16 +840,16 @@ export function ChatProvider({ children }) {
         role: message.role,
         content: message.content,
       }));
-      await runGeneration(conversation.id, apiMessages, assistantMessage.id);
+      await runGeneration(conversation.id, apiMessages, assistantMessage.id, targetIncognito);
     },
-    [state.activeId, state.conversations, state.generation, runGeneration, addToast],
+    [visibleActiveId, visibleConversations, state.generation, state.incognito, runGeneration, addToast],
   );
 
   const editAndResend = useCallback(
     async (messageId, content) => {
       const trimmed = String(content || '').trim();
       if (!trimmed) return;
-      const conversation = state.conversations.find((item) => item.id === state.activeId);
+      const conversation = visibleConversations.find((item) => item.id === visibleActiveId);
       if (!conversation || state.generation) return;
       const index = conversation.messages.findIndex((message) => message.id === messageId);
       if (index < 0 || conversation.messages[index].role !== 'user') return;
@@ -748,13 +857,16 @@ export function ChatProvider({ children }) {
         addToast(`Messages can be up to ${MAX_MESSAGE_LENGTH} characters.`, 'error');
         return;
       }
+      const targetIncognito = state.incognito;
       dispatch({
         type: 'TRIM_AFTER',
+        incognito: targetIncognito,
         conversationId: conversation.id,
         index,
       });
       dispatch({
         type: 'UPDATE_MESSAGE',
+        incognito: targetIncognito,
         conversationId: conversation.id,
         messageId,
         patch: { content: trimmed },
@@ -768,6 +880,7 @@ export function ChatProvider({ children }) {
       };
       dispatch({
         type: 'APPEND_MESSAGES',
+        incognito: targetIncognito,
         conversationId: conversation.id,
         messages: [assistantMessage],
       });
@@ -777,14 +890,34 @@ export function ChatProvider({ children }) {
           itemIndex === index ? { ...message, content: trimmed } : message,
         );
       const apiMessages = updatedMessages.map((message) => ({ role: message.role, content: message.content }));
-      await runGeneration(conversation.id, apiMessages, assistantMessage.id);
+      await runGeneration(conversation.id, apiMessages, assistantMessage.id, targetIncognito);
     },
-    [state.activeId, state.conversations, state.generation, runGeneration, addToast],
+    [visibleActiveId, visibleConversations, state.generation, state.incognito, runGeneration, addToast],
   );
 
   const newChat = useCallback(() => {
     dispatch({ type: 'NEW_CHAT' });
   }, []);
+
+  const enterIncognito = useCallback(() => {
+    if (abortRef.current) {
+      silentAbortRef.current = true;
+      abortRef.current.abort();
+    }
+    dispatch({ type: 'ENTER_INCOGNITO' });
+    if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
+      dispatch({ type: 'SET_SIDEBAR', open: false });
+    }
+  }, []);
+
+  const exitIncognito = useCallback(() => {
+    if (abortRef.current) {
+      silentAbortRef.current = true;
+      abortRef.current.abort();
+    }
+    dispatch({ type: 'EXIT_INCOGNITO' });
+    addToast('Incognito session closed. Chats were cleared.', 'info');
+  }, [addToast]);
 
   const selectConversation = useCallback((id) => {
     dispatch({ type: 'SET_ACTIVE', id });
@@ -802,6 +935,11 @@ export function ChatProvider({ children }) {
 
   const clearAllConversations = useCallback(async () => {
     stopGeneration();
+    if (state.incognito) {
+      dispatch({ type: 'CLEAR_CONVERSATIONS' });
+      addToast('Incognito chat cleared.', 'info');
+      return;
+    }
     if (state.user) {
       try {
         await deleteAllCloudConversations(state.user.uid);
@@ -816,7 +954,7 @@ export function ChatProvider({ children }) {
     }
     dispatch({ type: 'CLEAR_CONVERSATIONS' });
     addToast('All conversations cleared.', 'info');
-  }, [state.user, stopGeneration, addToast]);
+  }, [state.user, state.incognito, stopGeneration, addToast]);
 
   const saveSettings = useCallback((next) => {
     dispatch({ type: 'SET_SETTINGS', settings: next });
@@ -892,6 +1030,8 @@ export function ChatProvider({ children }) {
       ...state,
       activeConversation,
       newChat,
+      enterIncognito,
+      exitIncognito,
       selectConversation,
       renameConversation,
       deleteConversation,
@@ -924,6 +1064,8 @@ export function ChatProvider({ children }) {
       state,
       activeConversation,
       newChat,
+      enterIncognito,
+      exitIncognito,
       selectConversation,
       renameConversation,
       deleteConversation,

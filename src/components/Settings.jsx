@@ -19,6 +19,7 @@ export default function Settings({ open, onClose }) {
     signInWithGoogle,
     signOutUser,
     deleteAccount,
+    incognito,
   } = useApp();
   const [form, setForm] = useState(settings);
   const [testing, setTesting] = useState({});
@@ -115,9 +116,12 @@ export default function Settings({ open, onClose }) {
   };
 
   const handleClear = () => {
-    if (!window.confirm('Delete all conversations and local AIDEN data?')) return;
+    const message = incognito
+      ? 'Clear this incognito chat? It cannot be recovered.'
+      : 'Delete all conversations and local AIDEN data?';
+    if (!window.confirm(message)) return;
     clearAllConversations();
-    addToast('All conversations cleared.', 'info');
+    if (!incognito) addToast('All conversations cleared.', 'info');
   };
 
   const handleImport = async (event) => {
@@ -146,7 +150,14 @@ export default function Settings({ open, onClose }) {
         <div className="settings-body">
           <section className="settings-section">
             <h3>Account</h3>
-            {user ? (
+            {incognito ? (
+              <div className="account-settings-row">
+                <div className="account-info">
+                  <strong>Incognito Mode is active.</strong>
+                  <small>Exit Incognito Mode to sign in or manage your account. Incognito chats are never synced to Google.</small>
+                </div>
+              </div>
+            ) : user ? (
               <div className="account-settings-row">
                 {user.photoURL ? (
                   <img className="account-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
@@ -447,18 +458,31 @@ export default function Settings({ open, onClose }) {
 
           <section className="settings-section">
             <h3>Conversations</h3>
-            <div className="data-actions">
-              <button type="button" className="ghost-button" onClick={exportConversations}>
-                Export JSON
-              </button>
-              <button type="button" className="ghost-button" onClick={() => fileInputRef.current?.click()}>
-                Import JSON
-              </button>
-              <input ref={fileInputRef} type="file" accept="application/json,.json" hidden onChange={handleImport} />
-              <button type="button" className="ghost-button danger" onClick={handleClear}>
-                Clear all data
-              </button>
-            </div>
+            {incognito ? (
+              <>
+                <p className="help-text">
+                  Incognito chats exist only in memory. They are cleared when you exit Incognito Mode or close the browser tab. AIDEN does not export or sync them.
+                </p>
+                <div className="data-actions">
+                  <button type="button" className="ghost-button danger" onClick={handleClear}>
+                    Clear incognito chat
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="data-actions">
+                <button type="button" className="ghost-button" onClick={exportConversations}>
+                  Export JSON
+                </button>
+                <button type="button" className="ghost-button" onClick={() => fileInputRef.current?.click()}>
+                  Import JSON
+                </button>
+                <input ref={fileInputRef} type="file" accept="application/json,.json" hidden onChange={handleImport} />
+                <button type="button" className="ghost-button danger" onClick={handleClear}>
+                  Clear all data
+                </button>
+              </div>
+            )}
           </section>
         </div>
 

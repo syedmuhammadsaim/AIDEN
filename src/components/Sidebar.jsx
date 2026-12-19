@@ -2,7 +2,7 @@ import { useMemo, useEffect } from 'react';
 import { useApp } from '../context/ChatContext';
 import { groupConversations, conversationMatches } from '../utils/conversations';
 import { formatDayLabel } from '../utils/format';
-import { MessageSquarePlus, Search, Trash2, X, Pencil, Check, Settings as SettingsIcon, LogOut } from 'lucide-react';
+import { MessageSquarePlus, Search, Trash2, X, Pencil, Check, Settings as SettingsIcon, LogOut, HatGlasses } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Sidebar() {
@@ -12,6 +12,9 @@ export default function Sidebar() {
     searchQuery,
     setSearchQuery,
     newChat,
+    incognito,
+    enterIncognito,
+    exitIncognito,
     selectConversation,
     renameConversation,
     deleteConversation,
@@ -82,10 +85,24 @@ export default function Sidebar() {
 
       <button type="button" className="new-chat-button" onClick={newChat}>
         <MessageSquarePlus size={18} />
-        New chat
+        {incognito ? 'New incognito chat' : 'New chat'}
       </button>
 
-      {user ? (
+      {incognito ? (
+        <div className="incognito-sidebar">
+          <div className="incognito-icon-large" aria-hidden="true">
+            <HatGlasses size={30} />
+          </div>
+          <h2>You're in Incognito Mode</h2>
+          <p>Your conversations won't be saved to your AIDEN chat history or account.</p>
+          <p className="incognito-disclaimer">
+            However, your AI provider may process requests according to its own privacy and data retention policies.
+          </p>
+          <button type="button" className="ghost-button" onClick={exitIncognito}>
+            Exit Incognito Mode
+          </button>
+        </div>
+      ) : user ? (
         <>
           <label className="search-field">
             <Search size={16} aria-hidden="true" />
@@ -164,7 +181,17 @@ export default function Sidebar() {
         </div>
       )}
 
-      <div className="sidebar-account">
+      {!incognito && (
+        <div className="sidebar-incognito-entry">
+          <button type="button" className="incognito-toggle" onClick={enterIncognito}>
+            <HatGlasses size={17} aria-hidden="true" />
+            Open Incognito Mode
+          </button>
+        </div>
+      )}
+
+      {!incognito && (
+        <div className="sidebar-account">
         {user ? (
           <div className="account-row">
             {user.photoURL ? (
@@ -191,10 +218,11 @@ export default function Sidebar() {
             </button>
           </div>
         )}
-      </div>
+        </div>
+      )}
 
       <div className="sidebar-footer">
-        {user && (
+        {!incognito && user && (
           <button type="button" className="text-button danger" onClick={clearAllConversations}>
             Clear all chats
           </button>

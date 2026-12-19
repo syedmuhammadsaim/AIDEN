@@ -4,7 +4,7 @@ import { MAX_MESSAGE_LENGTH } from '../utils/constants';
 import { Send, Square } from 'lucide-react';
 
 export default function ChatInput() {
-  const { sendMessage, stopGeneration, generation } = useApp();
+  const { sendMessage, stopGeneration, generation, incognito } = useApp();
   const [value, setValue] = useState('');
   const textareaRef = useRef(null);
   const isGenerating = Boolean(generation);
@@ -39,8 +39,8 @@ export default function ChatInput() {
           value={value}
           rows={1}
           maxLength={MAX_MESSAGE_LENGTH}
-          placeholder="Message AIDEN..."
-          aria-label="Message AIDEN"
+          placeholder={incognito ? 'Message AIDEN in Incognito...' : 'Message AIDEN...'}
+          aria-label={incognito ? 'Message AIDEN in Incognito' : 'Message AIDEN'}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKeyDown}
         />

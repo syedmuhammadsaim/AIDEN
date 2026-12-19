@@ -2,9 +2,9 @@ import { useApp } from '../context/ChatContext';
 import { X } from 'lucide-react';
 
 export default function MigrationPrompt() {
-  const { migrationPromptOpen, migrationGuestConversations, importGuestConversations, dismissMigration } = useApp();
+  const { migrationPromptOpen, migrationGuestConversations, importGuestConversations, dismissMigration, incognito } = useApp();
 
-  if (!migrationPromptOpen || !migrationGuestConversations.length) return null;
+  if (!migrationPromptOpen || !migrationGuestConversations.length || incognito) return null;
 
   const count = migrationGuestConversations.length;
 

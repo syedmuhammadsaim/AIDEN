@@ -1,9 +1,9 @@
 import { useApp } from '../context/ChatContext';
-import { Menu, Plus, Settings as SettingsIcon } from 'lucide-react';
+import { Menu, Plus, Settings as SettingsIcon, HatGlasses } from 'lucide-react';
 
 export default function Header() {
-  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui } = useApp();
-  const title = activeConversation?.title || 'AIDEN';
+  const { activeConversation, newChat, setSidebarOpen, setSettingsOpen, ui, incognito } = useApp();
+  const title = incognito ? 'Incognito' : activeConversation?.title || 'AIDEN';
 
   return (
     <header className="app-header">
@@ -18,8 +18,11 @@ export default function Header() {
         <Menu size={20} />
       </button>
       <div className="header-title">
-        <h1>{title}</h1>
-        <p>Your Personal AI Assistant</p>
+        <h1>
+          {incognito && <HatGlasses size={18} aria-hidden="true" className="header-incognito-icon" />}
+          {title}
+        </h1>
+        <p>{incognito ? 'Temporary private session' : 'Your Personal AI Assistant'}</p>
       </div>
       <div className="header-actions">
         <button type="button" className="icon-button" aria-label="New chat" onClick={newChat}>

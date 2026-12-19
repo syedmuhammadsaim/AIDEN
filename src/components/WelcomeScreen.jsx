@@ -1,5 +1,5 @@
 import { useApp } from '../context/ChatContext';
-import { Sparkles } from 'lucide-react';
+import { Sparkles, HatGlasses } from 'lucide-react';
 
 const PROMPTS = [
   'Explain this code and find the bug',
@@ -11,18 +11,31 @@ const PROMPTS = [
 ];
 
 export default function WelcomeScreen() {
-  const { sendMessage } = useApp();
+  const { sendMessage, incognito } = useApp();
 
   return (
     <div className="welcome-screen">
-      <div className="welcome-hero">
-        <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" />
-        <h2>How can AIDEN help today?</h2>
-        <p>
-          Ask about coding, writing, research, business, math, translation and more. AIDEN can use
-          Gemini first and fall back to Groq or OpenRouter when needed.
-        </p>
-      </div>
+      {incognito ? (
+        <div className="welcome-hero incognito-hero">
+          <div className="incognito-icon-large" aria-hidden="true">
+            <HatGlasses size={44} />
+          </div>
+          <h2>You're in Incognito Mode</h2>
+          <p>Your conversations won't be saved to your AIDEN chat history or account.</p>
+          <p className="incognito-disclaimer">
+            However, your AI provider may process requests according to its own privacy and data retention policies.
+          </p>
+        </div>
+      ) : (
+        <div className="welcome-hero">
+          <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" />
+          <h2>How can AIDEN help today?</h2>
+          <p>
+            Ask about coding, writing, research, business, math, translation and more. AIDEN can use
+            Gemini first and fall back to Groq or OpenRouter when needed.
+          </p>
+        </div>
+      )}
       <div className="prompt-grid">
         {PROMPTS.map((prompt) => (
           <button key={prompt} type="button" className="prompt-card" onClick={() => sendMessage(prompt)}>

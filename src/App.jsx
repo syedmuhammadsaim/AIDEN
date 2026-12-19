@@ -12,12 +12,15 @@ import CompanionSetup from './components/CompanionSetup';
 import LoginPrompt from './components/LoginPrompt';
 import MigrationPrompt from './components/MigrationPrompt';
 import Toasts from './components/Toasts';
+import { HatGlasses } from 'lucide-react';
 
 export default function App() {
   const {
     activeConversation,
     settings,
     ui,
+    incognito,
+    exitIncognito,
     setSidebarOpen,
     setSettingsOpen,
   } = useApp();
@@ -51,7 +54,7 @@ export default function App() {
   }
 
   return (
-    <div className={`app-shell ${ui.sidebarOpen ? 'sidebar-open' : ''}`}>
+    <div className={`app-shell ${ui.sidebarOpen ? 'sidebar-open' : ''} ${incognito ? 'incognito' : ''}`}>
       <Sidebar />
       {ui.sidebarOpen && !desktop && (
         <button
@@ -61,8 +64,17 @@ export default function App() {
           onClick={() => setSidebarOpen(false)}
         />
       )}
-      <div className="main-shell">
+      <div className={`main-shell ${incognito ? 'incognito' : ''}`}>
         <Header />
+        {incognito && (
+          <div className="incognito-banner" role="status">
+            <HatGlasses size={16} aria-hidden="true" />
+            <span>You're in Incognito Mode. Chats are not saved.</span>
+            <button type="button" className="incognito-banner-button" onClick={exitIncognito}>
+              Exit
+            </button>
+          </div>
+        )}
         <section className="chat-stage" aria-label="Chat">
           {hasMessages ? <ChatWindow /> : <WelcomeScreen />}
         </section>

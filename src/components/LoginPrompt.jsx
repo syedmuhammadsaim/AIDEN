@@ -2,9 +2,9 @@ import { useApp } from '../context/ChatContext';
 import { X } from 'lucide-react';
 
 export default function LoginPrompt() {
-  const { loginPromptOpen, closeLoginPrompt, signInWithGoogle, user } = useApp();
+  const { loginPromptOpen, closeLoginPrompt, signInWithGoogle, user, incognito } = useApp();
 
-  if (!loginPromptOpen || user) return null;
+  if (!loginPromptOpen || user || incognito) return null;
 
   return (
     <div className="modal-backdrop" role="presentation">

@@ -106,6 +106,17 @@ VITE_FIREBASE_APP_ID=
 
 Firestore stores each user's conversations under `users/{uid}/conversations/{conversationId}`. The rules allow a user to read and write only their own documents. Guests can import their current session chats after login. Guest chats are not deleted until the import succeeds.
 
+## Incognito Mode
+
+Open Incognito Mode from the sidebar. The interface switches to a dark theme and shows an Incognito indicator. Incognito messages stay in memory only.
+
+- Incognito chats are not saved to LocalStorage or Firestore.
+- Incognito chats are not added to guest or account history.
+- Exiting Incognito Mode, switching back to Normal Mode, or closing the tab clears the incognito conversation.
+- Incognito Mode works without Google login, and logging in or out never saves an incognito chat.
+
+Incognito Mode prevents AIDEN from saving conversations in its own chat history or account. It does not make you anonymous. Your AI provider may still process requests according to its own privacy and data retention policies.
+
 ## Security warning
 
 AIDEN has no backend. API keys are stored only in the browser and are sent directly from the browser to each provider. Anyone with access to this browser can read saved keys. Do not use AIDEN on a shared device. Prefer restricted keys and do not commit keys to the repository.
