@@ -1661,36 +1661,6 @@ body.incognito-active {
   background: #08080c;
 }
 
-.main-shell.incognito {
-  grid-template-rows: var(--header-height) auto minmax(0, 1fr) auto;
-}
-
-.incognito-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 18px;
-  background: #151222;
-  border-bottom: 1px solid var(--border);
-  color: #d9d4ff;
-  font-size: 0.84rem;
-}
-
-.incognito-banner-button {
-  border: 1px solid var(--border);
-  background: transparent;
-  color: var(--text);
-  border-radius: 8px;
-  padding: 5px 10px;
-  font-size: 0.78rem;
-}
-
-.incognito-banner-button:hover {
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
-
 .header-incognito-icon {
   vertical-align: -3px;
   margin-right: 6px;
