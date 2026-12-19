@@ -41,7 +41,7 @@ export default function Sidebar() {
     <aside className="sidebar" aria-label="Conversation history">
       <div className="sidebar-header">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">A</span>
+          <img className="brand-mark" src="/logo.svg" alt="AIDEN logo" />
           <div>
             <strong>AIDEN</strong>
             <small>Your Personal AI Assistant</small>

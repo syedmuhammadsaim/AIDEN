@@ -1,5 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AIDEN">
-  <rect width="64" height="64" rx="16" fill="#0c1a14"/>
-  <path d="M32 10c2.6 11.4 8.6 17.4 20 20-11.4 2.6-17.4 8.6-20 20-2.6-11.4-8.6-17.4-20-20 11.4-2.6 17.4-8.6 20-20Z" fill="#10b981"/>
-  <circle cx="49" cy="15" r="4" fill="#ffffff"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="AIDEN">
+  <defs>
+    <linearGradient id="aiden-bubble" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0f9f6e" />
+      <stop offset="1" stop-color="#34d399" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="34" fill="#0b1f17" />
+  <path d="M34 40c0-11 9-20 20-20h20c11 0 20 9 20 20v18c0 11-9 20-20 20H62l-16 16V76c-7-2-12-9-12-18V40Z" fill="url(#aiden-bubble)" />
+  <path d="M64 46l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10Z" fill="#ffffff" />
 </svg>
