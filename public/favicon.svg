@@ -1,11 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="AIDEN">
   <defs>
-    <linearGradient id="aiden-bubble" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0f9f6e" />
-      <stop offset="1" stop-color="#34d399" />
+    <linearGradient id="aiden-ring" x1="18" y1="14" x2="110" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3b82f6" />
+      <stop offset="1" stop-color="#22d3ee" />
     </linearGradient>
   </defs>
-  <rect width="128" height="128" rx="34" fill="#0b1f17" />
-  <path d="M34 40c0-11 9-20 20-20h20c11 0 20 9 20 20v18c0 11-9 20-20 20H62l-16 16V76c-7-2-12-9-12-18V40Z" fill="url(#aiden-bubble)" />
-  <path d="M64 46l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10Z" fill="#ffffff" />
+  <rect width="128" height="128" rx="34" fill="#0f172a" />
+  <circle cx="64" cy="64" r="46" fill="url(#aiden-ring)" />
+  <path d="M42 46h44a10 10 0 0 1 10 10v20a10 10 0 0 1-10 10H68l-12 12V86H42a10 10 0 0 1-10-10V56a10 10 0 0 1 10-10Z" fill="#ffffff" />
+  <path d="M64 54l5 10 10 5-10 5-5 10-5-10-10-5 10-5 5-10Z" fill="#2563eb" />
 </svg>
