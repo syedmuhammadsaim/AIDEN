@@ -5,7 +5,7 @@ import MarkdownContent from './MarkdownContent';
 import { Copy, RotateCcw, Pencil, Check, X, AlertTriangle } from 'lucide-react';
 
 export default function MessageBubble({ message, showTimestamp }) {
-  const { regenerate, editAndResend, copyResponse, generation } = useApp();
+  const { regenerate, editAndResend, copyResponse, generation, settings } = useApp();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(message.content);
   const isUser = message.role === 'user';
@@ -21,7 +21,9 @@ export default function MessageBubble({ message, showTimestamp }) {
   return (
     <article className={`message ${isUser ? 'user' : 'assistant'} ${message.pending ? 'pending' : ''}`}>
       <div className="message-avatar" aria-hidden="true">
-        {isUser ? 'You' : 'AI'}
+        {isUser ? 'You' : settings?.companion?.avatar ? (
+          <img className="message-avatar-image" src={settings.companion.avatar} alt="Companion avatar" />
+        ) : 'AI'}
       </div>
       <div className="message-body">
         {editing ? (

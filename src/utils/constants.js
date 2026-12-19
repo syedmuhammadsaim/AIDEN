@@ -93,6 +93,12 @@ export const DEFAULT_SETTINGS = {
   showTimestamps: true,
   verbosity: 'balanced',
   temperature: 0.7,
+  companion: {
+    name: 'AIDEN',
+    personality: 'friendly',
+    avatar: '',
+    created: false,
+  },
 };
 
 export const THEME_OPTIONS = [
@@ -106,6 +112,23 @@ export const VERBOSITY_OPTIONS = [
   { value: 'balanced', label: 'Balanced', hint: 'Clear answers with useful detail' },
   { value: 'detailed', label: 'Detailed', hint: 'Thorough explanations and examples' },
 ];
+
+export const PERSONALITY_OPTIONS = [
+  { value: 'friendly', label: 'Friendly', hint: 'Warm and approachable' },
+  { value: 'funny', label: 'Funny', hint: 'Light and playful' },
+  { value: 'caring', label: 'Caring', hint: 'Empathetic and supportive' },
+  { value: 'professional', label: 'Professional', hint: 'Clear and formal' },
+  { value: 'intelligent', label: 'Intelligent', hint: 'Thoughtful and analytical' },
+  { value: 'motivational', label: 'Motivational', hint: 'Encouraging and uplifting' },
+  { value: 'educational', label: 'Educational', hint: 'Teaching and explanatory' },
+];
+
+export const DEFAULT_COMPANION = {
+  name: 'AIDEN',
+  personality: 'friendly',
+  avatar: '',
+  created: false,
+};
 
 export const MAX_MESSAGE_LENGTH = 12000;
 export const MAX_TITLE_LENGTH = 60;

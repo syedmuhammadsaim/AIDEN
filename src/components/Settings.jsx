@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useApp } from '../context/ChatContext';
-import { PROVIDERS, PROVIDER_ORDER, THEME_OPTIONS, VERBOSITY_OPTIONS } from '../utils/constants';
+import { PROVIDERS, PROVIDER_ORDER, THEME_OPTIONS, VERBOSITY_OPTIONS, PERSONALITY_OPTIONS } from '../utils/constants';
+import { loadMemories, saveMemories } from '../utils/storage';
 import { getEnvApiKey } from '../utils/env';
 import { X, ShieldAlert } from 'lucide-react';
 
@@ -18,10 +19,16 @@ export default function Settings({ open, onClose }) {
   const [form, setForm] = useState(settings);
   const [testing, setTesting] = useState({});
   const [testResults, setTestResults] = useState({});
+  const [memories, setMemories] = useState([]);
+  const [newMemory, setNewMemory] = useState('');
   const fileInputRef = useRef(null);
+  const avatarInputRef = useRef(null);
 
   useEffect(() => {
-    if (open) setForm(settings);
+    if (open) {
+      setForm(settings);
+      setMemories(loadMemories());
+    }
   }, [open, settings]);
 
   if (!open) return null;
@@ -32,6 +39,53 @@ export default function Settings({ open, onClose }) {
   };
   const updateModel = (providerId, value) => {
     setForm((current) => ({ ...current, models: { ...current.models, [providerId]: value } }));
+  };
+
+  const updateCompanion = (patch) => {
+    setForm((current) => ({
+      ...current,
+      companion: { ...(current.companion || {}), ...patch },
+    }));
+  };
+
+  const handleAvatarFile = (file) => {
+    if (!file) return;
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      addToast('Please upload a JPG, PNG or WebP image.', 'error');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      addToast('Image must be smaller than 2 MB.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => updateCompanion({ avatar: String(reader.result || '') });
+    reader.onerror = () => addToast('Could not read the image file.', 'error');
+    reader.readAsDataURL(file);
+  };
+
+  const handleAddMemory = () => {
+    const text = newMemory.trim();
+    if (!text) return;
+    const next = [...memories, { id: `mem_${Date.now()}`, text: text.slice(0, 500), createdAt: Date.now() }];
+    setMemories(next);
+    saveMemories(next);
+    setNewMemory('');
+    addToast('Memory saved.', 'success');
+  };
+
+  const handleDeleteMemory = (id) => {
+    const next = memories.filter((item) => item.id !== id);
+    setMemories(next);
+    saveMemories(next);
+  };
+
+  const handleClearMemories = () => {
+    if (!window.confirm('Delete all companion memories?')) return;
+    setMemories([]);
+    saveMemories([]);
+    addToast('Memories cleared.', 'info');
   };
 
   const handleSave = () => {
@@ -249,6 +303,101 @@ export default function Settings({ open, onClose }) {
                 placeholder="Leave empty to use the AIDEN default prompt."
               />
             </label>
+          </section>
+
+          <section className="settings-section">
+            <h3>AI companion</h3>
+            <div className="field-row">
+              <label>
+                Companion name
+                <input
+                  value={form.companion?.name || ''}
+                  onChange={(event) => updateCompanion({ name: event.target.value })}
+                  maxLength={40}
+                  placeholder="AIDEN"
+                />
+              </label>
+              <label>
+                Personality
+                <select
+                  value={form.companion?.personality || 'friendly'}
+                  onChange={(event) => updateCompanion({ personality: event.target.value })}
+                >
+                  {PERSONALITY_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label} — {option.hint}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="companion-avatar-row">
+              {form.companion?.avatar ? (
+                <img src={form.companion.avatar} alt="Companion avatar" className="companion-avatar-small" />
+              ) : (
+                <div className="companion-avatar-fallback small">{(form.companion?.name || 'A').charAt(0).toUpperCase()}</div>
+              )}
+              <div className="companion-avatar-actions">
+                <button type="button" className="ghost-button" onClick={() => avatarInputRef.current?.click()}>
+                  Upload image
+                </button>
+                {form.companion?.avatar && (
+                  <button type="button" className="ghost-button danger" onClick={() => updateCompanion({ avatar: '' })}>
+                    Remove
+                  </button>
+                )}
+              </div>
+              <input
+                ref={avatarInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                hidden
+                onChange={(event) => handleAvatarFile(event.target.files?.[0])}
+              />
+            </div>
+            <button
+              type="button"
+              className="ghost-button danger"
+              onClick={() => {
+                const next = { ...form, companion: { name: 'AIDEN', personality: 'friendly', avatar: '', created: false } };
+                setForm(next);
+                saveSettings(next);
+                addToast('Companion reset. Complete setup again.', 'info');
+              }}
+            >
+              Reset companion
+            </button>
+          </section>
+
+          <section className="settings-section">
+            <h3>Companion memory</h3>
+            <div className="memory-add-row">
+              <input
+                value={newMemory}
+                onChange={(event) => setNewMemory(event.target.value)}
+                placeholder="Add a memory about the user"
+                maxLength={500}
+              />
+              <button type="button" className="primary-button small" onClick={handleAddMemory}>
+                Add
+              </button>
+            </div>
+            <div className="memory-list">
+              {memories.length === 0 && <p className="empty-history">No memories saved.</p>}
+              {memories.map((item) => (
+                <div className="memory-item" key={item.id}>
+                  <span>{item.text}</span>
+                  <button type="button" className="icon-button danger small" onClick={() => handleDeleteMemory(item.id)} aria-label="Delete memory">
+                    <X size={14} />
+                  </button>
+                </div>
+              ))}
+            </div>
+            {memories.length > 0 && (
+              <button type="button" className="ghost-button danger" onClick={handleClearMemories}>
+                Clear all memories
+              </button>
+            )}
           </section>
 
           <section className="settings-section">

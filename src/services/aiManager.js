@@ -1,5 +1,6 @@
 import { PROVIDER_ORDER, PROVIDERS } from '../utils/constants';
 import { getEnvApiKey, resolveProviderApiKey } from '../utils/env';
+import { loadMemories } from '../utils/storage';
 import { ErrorKind } from '../utils/errors';
 import { buildSystemPrompt } from '../utils/systemPrompt';
 import { streamChat as geminiStreamChat, testConnection as geminiTestConnection } from './gemini';
@@ -166,7 +167,7 @@ function configurationFailure(error, providerId, attempts, extraNote = '') {
  */
 export async function generateResponse({ messages, settings, signal, onToken, onEvent }) {
   const order = getProviderOrder(settings);
-  const systemPrompt = buildSystemPrompt(settings.customSystemPrompt, settings.verbosity);
+  const systemPrompt = buildSystemPrompt(settings.customSystemPrompt, settings.verbosity, settings.companion, loadMemories());
   const attempts = [];
   let sawConfiguredProvider = false;
 

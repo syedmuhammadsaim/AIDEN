@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 export default function Sidebar() {
   const {
+    settings,
     conversations,
     activeId,
     searchQuery,
@@ -42,8 +43,11 @@ export default function Sidebar() {
       <div className="sidebar-header">
         <div className="brand">
           <img className="brand-mark" src="/logo.svg" alt="AIDEN logo" />
+          {settings?.companion?.avatar && (
+            <img className="companion-avatar-small" src={settings.companion.avatar} alt="Companion avatar" />
+          )}
           <div>
-            <strong>AIDEN</strong>
+            <strong>{settings?.companion?.name || 'AIDEN'}</strong>
             <small>Your Personal AI Assistant</small>
           </div>
         </div>

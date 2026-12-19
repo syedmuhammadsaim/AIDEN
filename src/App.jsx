@@ -8,6 +8,7 @@ import ChatWindow from './components/ChatWindow';
 import WelcomeScreen from './components/WelcomeScreen';
 import ChatInput from './components/ChatInput';
 import Settings from './components/Settings';
+import CompanionSetup from './components/CompanionSetup';
 import Toasts from './components/Toasts';
 
 export default function App() {
@@ -42,6 +43,10 @@ export default function App() {
   }, [desktop, setSidebarOpen]);
 
   const hasMessages = Boolean(activeConversation?.messages?.length);
+
+  if (!settings?.companion?.created) {
+    return <CompanionSetup />;
+  }
 
   return (
     <div className={`app-shell ${ui.sidebarOpen ? 'sidebar-open' : ''}`}>

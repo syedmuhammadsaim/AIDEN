@@ -7,6 +7,8 @@ import {
   PROVIDER_ORDER,
   THEME_OPTIONS,
   VERBOSITY_OPTIONS,
+  DEFAULT_COMPANION,
+  PERSONALITY_OPTIONS,
 } from './constants';
 import { sanitizeConversation } from './conversations';
 
@@ -14,6 +16,7 @@ export const STORAGE_KEYS = Object.freeze({
   CONVERSATIONS: 'aiden.conversations.v1',
   SETTINGS: 'aiden.settings.v1',
   ACTIVE_ID: 'aiden.activeConversation.v1',
+  MEMORIES: 'aiden.memories.v1',
 });
 
 function defaultStorage() {
@@ -119,6 +122,17 @@ export function sanitizeSettings(raw) {
     showTimestamps: source.showTimestamps !== false,
     verbosity,
     temperature: Number.isFinite(temperature) ? Math.min(2, Math.max(0, temperature)) : DEFAULT_SETTINGS.temperature,
+    companion: {
+      name:
+        typeof source.companion?.name === 'string' && source.companion.name.trim()
+          ? source.companion.name.trim().slice(0, 40)
+          : DEFAULT_COMPANION.name,
+      personality: PERSONALITY_OPTIONS.some((option) => option.value === source.companion?.personality)
+        ? source.companion.personality
+        : DEFAULT_COMPANION.personality,
+      avatar: typeof source.companion?.avatar === 'string' ? source.companion.avatar.slice(0, 2_000_000) : '',
+      created: source.companion?.created === true,
+    },
   };
 }
 
@@ -217,6 +231,28 @@ export function estimateStorageUsage(storage = defaultStorage()) {
 /**
  * Remove every AIDEN LocalStorage entry.
  */
+export function loadMemories(storage = defaultStorage()) {
+  const parsed = readJSON(storage, STORAGE_KEYS.MEMORIES);
+  if (!Array.isArray(parsed)) return [];
+  const seen = new Set();
+  const memories = [];
+  for (const item of parsed) {
+    if (!item || typeof item !== 'object') continue;
+    const text = typeof item.text === 'string' ? item.text.trim().slice(0, 500) : '';
+    if (!text) continue;
+    const id = typeof item.id === 'string' && item.id.trim() ? item.id.trim().slice(0, 80) : `mem_${memories.length}`;
+    if (seen.has(id)) continue;
+    seen.add(id);
+    memories.push({ id, text, createdAt: typeof item.createdAt === 'number' ? item.createdAt : Date.now() });
+  }
+  return memories.slice(0, 200);
+}
+
+export function saveMemories(memories, storage = defaultStorage()) {
+  if (!Array.isArray(memories)) return false;
+  return writeJSON(storage, STORAGE_KEYS.MEMORIES, memories.slice(0, 200));
+}
+
 export function clearStoredAppData(storage = defaultStorage()) {
   if (!storage) return false;
   try {

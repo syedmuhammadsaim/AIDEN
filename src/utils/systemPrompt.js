@@ -1,4 +1,4 @@
-import { MAX_PROMPT_LENGTH } from './constants';
+import { MAX_PROMPT_LENGTH, PERSONALITY_OPTIONS } from './constants';
 
 export const DEFAULT_SYSTEM_PROMPT = `You are AIDEN, a helpful, intelligent and professional general-purpose AI assistant. Your tagline is "Your Personal AI Assistant".
 
@@ -31,6 +31,16 @@ Greeting and conversation behavior:
 - For any other message, read and answer the user's actual question directly. Mention coding only when the user asks about coding.
 - Support general conversations, education, research, writing, coding, technology and everyday questions with a natural, friendly and professional tone.`;
 
+const PERSONALITY_GUIDANCE = {
+  friendly: 'Personality: friendly, warm and approachable. Use a welcoming tone.',
+  funny: 'Personality: funny and playful. Use light humor when appropriate.',
+  caring: 'Personality: caring and empathetic. Show support and understanding.',
+  professional: 'Personality: professional and formal. Keep responses polished.',
+  intelligent: 'Personality: intelligent and analytical. Give thoughtful, well-reasoned answers.',
+  motivational: 'Personality: motivational and encouraging. Uplift the user.',
+  educational: 'Personality: educational and clear. Explain concepts step by step.',
+};
+
 const VERBOSITY_GUIDANCE = {
   concise:
     'Response style: concise. Give short, direct answers. Use the fewest words that fully answer the request, and keep code examples minimal but runnable.',
@@ -45,11 +55,25 @@ const VERBOSITY_GUIDANCE = {
  * response style preference.
  * @param {string} customPrompt
  * @param {'concise'|'balanced'|'detailed'} verbosity
+ * @param {object} companion
+ * @param {string[]} memories
  * @returns {string}
  */
-export function buildSystemPrompt(customPrompt = '', verbosity = 'balanced') {
+export function buildSystemPrompt(customPrompt = '', verbosity = 'balanced', companion = {}, memories = []) {
   const custom = typeof customPrompt === 'string' ? customPrompt.trim().slice(0, MAX_PROMPT_LENGTH) : '';
   const style = VERBOSITY_GUIDANCE[verbosity] || VERBOSITY_GUIDANCE.balanced;
   const base = custom || DEFAULT_SYSTEM_PROMPT;
-  return `${base}\n\n${style}`;
+  const name = typeof companion?.name === 'string' && companion.name.trim() ? companion.name.trim() : 'AIDEN';
+  const personality = PERSONALITY_OPTIONS.some((option) => option.value === companion?.personality)
+    ? companion.personality
+    : 'friendly';
+  const personalityLine = PERSONALITY_GUIDANCE[personality] || PERSONALITY_GUIDANCE.friendly;
+  const memoryLines = Array.isArray(memories)
+    ? memories.map((item) => (typeof item === 'string' ? item : item?.text)).filter(Boolean).slice(0, 50)
+    : [];
+  const memoryBlock = memoryLines.length
+    ? `Known user memories:\n${memoryLines.map((item) => `- ${item}`).join('\n')}`
+    : 'No saved companion memories yet.';
+  const companionBlock = `Companion profile:\n- Your name is ${name}. Introduce yourself using this name when appropriate.\n- ${personalityLine}\n- ${memoryBlock}\n- Use the companion name naturally in greetings. Do not repeat the same greeting every time.\n- Speak naturally and warmly, and never pretend to be a real human.`;
+  return `${base}\n\n${companionBlock}\n\n${style}`;
 }
