@@ -1,7 +1,18 @@
 @echo off
+title AIDEN - Your Personal AI Assistant
 cd /d "%~dp0"
 
-echo Starting AIDEN development server...
+echo.
+echo     /\
+echo    /  \
+echo   / /\ \
+echo  / ____ \
+echo /_/    \_\
+echo.
+echo AIDEN - Your Personal AI Assistant
+echo Starting development server...
+echo.
+
 start "AIDEN Dev Server" cmd /k "npm run dev"
 
 echo Waiting for the server to start...
