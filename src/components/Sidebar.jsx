@@ -91,11 +91,6 @@ export default function Sidebar() {
         />
       </label>
 
-      {!isInstalled && installPrompt && (
-        <button type="button" className="install-button" onClick={handleInstall}>
-          Install AIDEN
-        </button>
-      )}
 
       <div className="conversation-groups">
         {groups.length === 0 && (
