@@ -2,7 +2,7 @@ import { useMemo, useEffect } from 'react';
 import { useApp } from '../context/ChatContext';
 import { groupConversations, conversationMatches } from '../utils/conversations';
 import { formatDayLabel } from '../utils/format';
-import { MessageSquarePlus, Search, Trash2, X, Pencil, Check } from 'lucide-react';
+import { MessageSquarePlus, Search, Trash2, X, Pencil, Check, Settings as SettingsIcon } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Sidebar() {
@@ -17,6 +17,7 @@ export default function Sidebar() {
     deleteConversation,
     clearAllConversations,
     setSidebarOpen,
+    setSettingsOpen,
   } = useApp();
   const [editingId, setEditingId] = useState(null);
   const [draftTitle, setDraftTitle] = useState('');
@@ -154,6 +155,17 @@ export default function Sidebar() {
       <div className="sidebar-footer">
         <button type="button" className="text-button danger" onClick={clearAllConversations}>
           Clear all chats
+        </button>
+        <button
+          type="button"
+          className="icon-button mobile-only"
+          aria-label="Open settings"
+          onClick={() => {
+            setSidebarOpen(false);
+            setSettingsOpen(true);
+          }}
+        >
+          <SettingsIcon size={18} />
         </button>
       </div>
     </aside>

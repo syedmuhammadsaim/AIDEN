@@ -284,6 +284,10 @@ button:disabled {
 .sidebar-footer {
   padding: 12px 16px 16px;
   border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 .main-shell {
@@ -1186,6 +1190,10 @@ button:disabled {
   }
 
   .header-title p {
+    display: none;
+  }
+
+  .header-actions {
     display: none;
   }
 
