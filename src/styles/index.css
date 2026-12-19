@@ -420,10 +420,20 @@ button:disabled {
   grid-template-columns: 42px minmax(0, 1fr);
   gap: 12px;
   align-items: start;
+  writing-mode: horizontal-tb;
 }
 
 .message.user {
   grid-template-columns: minmax(0, 1fr) 42px;
+}
+
+.message.user .message-avatar {
+  order: 2;
+}
+
+.message.user .message-body {
+  order: 1;
+  align-items: stretch;
 }
 
 .message-avatar {
@@ -448,40 +458,56 @@ button:disabled {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  writing-mode: horizontal-tb;
 }
 
 .message.user .message-body {
   align-items: stretch;
 }
 
-.message.user .message-content {
-  align-self: flex-end;
-  max-width: 85%;
-}
-
 .message-content {
-  max-width: 100%;
+  width: fit-content;
+  max-width: 75%;
+  min-width: 0;
+  flex-shrink: 0;
   padding: 14px 16px;
   border-radius: var(--radius-lg);
   background: var(--surface);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  overflow-wrap: anywhere;
+  writing-mode: horizontal-tb;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .message.user .message-content {
+  align-self: flex-end;
+  max-width: 75%;
   background: var(--accent-soft);
   border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
 }
 
+.message.assistant .message-content {
+  align-self: flex-start;
+  max-width: 75%;
+}
+
 .markdown-content {
+  writing-mode: horizontal-tb;
   line-height: 1.65;
   font-size: 0.95rem;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 .streaming-text {
+  width: fit-content;
+  max-width: 75%;
+  min-width: 0;
   white-space: normal;
-  word-break: break-word;
+  writing-mode: horizontal-tb;
+  overflow-wrap: break-word;
+  word-break: normal;
   line-height: 1.65;
   font-size: 0.95rem;
 }
