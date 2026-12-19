@@ -52,7 +52,7 @@ export default function MessageBubble({ message, showTimestamp }) {
                 <span />
               </div>
             ) : message.pending ? (
-              <div className="streaming-text">{message.content}</div>
+              <div className="streaming-text">{message.content.replace(/\s+/g, ' ')}</div>
             ) : (
               <MarkdownContent content={message.content} />
             )}
