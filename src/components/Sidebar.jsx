@@ -233,7 +233,8 @@ export default function Sidebar() {
           aria-label="Open settings"
           onClick={() => {
             setSidebarOpen(false);
-            setSettingsOpen(true);
+            if (user) setSettingsOpen(true);
+            else signInWithGoogle();
           }}
         >
           <SettingsIcon size={18} />

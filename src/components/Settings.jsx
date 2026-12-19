@@ -31,13 +31,13 @@ export default function Settings({ open, onClose }) {
   const avatarInputRef = useRef(null);
 
   useEffect(() => {
-    if (open) {
+    if (open && user) {
       setForm(settings);
       setMemories(loadMemories());
     }
-  }, [open, settings]);
+  }, [open, settings, user]);
 
-  if (!open) return null;
+  if (!open || !user) return null;
 
   const update = (patch) => setForm((current) => ({ ...current, ...patch }));
   const updateKey = (providerId, value) => {
@@ -72,6 +72,10 @@ export default function Settings({ open, onClose }) {
   };
 
   const handleAddMemory = () => {
+    if (!user) {
+      addToast('Sign in with Google to save companion memories.', 'info');
+      return;
+    }
     const text = newMemory.trim();
     if (!text) return;
     const next = [...memories, { id: `mem_${Date.now()}`, text: text.slice(0, 500), createdAt: Date.now() }];
@@ -82,12 +86,14 @@ export default function Settings({ open, onClose }) {
   };
 
   const handleDeleteMemory = (id) => {
+    if (!user) return;
     const next = memories.filter((item) => item.id !== id);
     setMemories(next);
     saveMemories(next);
   };
 
   const handleClearMemories = () => {
+    if (!user) return;
     if (!window.confirm('Delete all companion memories?')) return;
     setMemories([]);
     saveMemories([]);
