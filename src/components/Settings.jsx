@@ -26,6 +26,7 @@ export default function Settings({ open, onClose }) {
   const [testResults, setTestResults] = useState({});
   const [memories, setMemories] = useState([]);
   const [newMemory, setNewMemory] = useState('');
+  const [activeTab, setActiveTab] = useState('general');
   const fileInputRef = useRef(null);
   const avatarInputRef = useRef(null);
 
@@ -147,7 +148,29 @@ export default function Settings({ open, onClose }) {
           </button>
         </div>
 
+        <div className="settings-tabs" role="tablist" aria-label="Settings sections">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'general'}
+            className={`settings-tab ${activeTab === 'general' ? 'active' : ''}`}
+            onClick={() => setActiveTab('general')}
+          >
+            General
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'memory'}
+            className={`settings-tab ${activeTab === 'memory' ? 'active' : ''}`}
+            onClick={() => setActiveTab('memory')}
+          >
+            Memory
+          </button>
+        </div>
+
         <div className="settings-body">
+          {activeTab === 'general' && (
           <section className="settings-section">
             <h3>Account</h3>
             {incognito ? (
@@ -196,7 +219,9 @@ export default function Settings({ open, onClose }) {
               </div>
             )}
           </section>
+          )}
 
+          {activeTab === 'general' && (
           <section className="settings-section">
             <h3>Provider configuration</h3>
             <div className="field-row">
@@ -297,7 +322,9 @@ export default function Settings({ open, onClose }) {
               );
             })()}
           </section>
+          )}
 
+          {activeTab === 'general' && (
           <section className="settings-section">
             <h3>Response preferences</h3>
             <div className="field-row">
@@ -360,7 +387,9 @@ export default function Settings({ open, onClose }) {
               />
             </label>
           </section>
+          )}
 
+          {activeTab === 'general' && (
           <section className="settings-section">
             <h3>AI companion</h3>
             <div className="field-row">
@@ -424,7 +453,9 @@ export default function Settings({ open, onClose }) {
               />
             </div>
           </section>
+          )}
 
+          {activeTab === 'memory' && (
           <section className="settings-section">
             <h3>Companion memory</h3>
             <div className="memory-add-row">
@@ -455,7 +486,9 @@ export default function Settings({ open, onClose }) {
               </button>
             )}
           </section>
+          )}
 
+          {activeTab === 'general' && (
           <section className="settings-section">
             <h3>Conversations</h3>
             {incognito ? (
@@ -484,6 +517,7 @@ export default function Settings({ open, onClose }) {
               </div>
             )}
           </section>
+          )}
         </div>
 
         <div className="modal-footer">
