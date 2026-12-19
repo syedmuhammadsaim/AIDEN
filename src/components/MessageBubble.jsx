@@ -72,12 +72,6 @@ export default function MessageBubble({ message, showTimestamp }) {
         <div className="message-meta">
           {showTimestamp && <time dateTime={new Date(message.createdAt).toISOString()}>{formatTime(message.createdAt)}</time>}
           {isAssistant && <span className="companion-name">{companionName}</span>}
-          {isAssistant && message.provider && (
-            <span className="provider-badge">
-              {message.provider === 'gemini' ? 'Gemini' : message.provider === 'groq' ? 'Groq' : 'OpenRouter'}
-              {message.model ? ` · ${message.model}` : ''}
-            </span>
-          )}
           {message.stopped && <span className="stopped-badge">Stopped</span>}
           <div className="message-actions">
             {message.content && (
