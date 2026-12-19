@@ -69,7 +69,6 @@ export default function App() {
         {incognito && (
           <div className="incognito-banner" role="status">
             <HatGlasses size={16} aria-hidden="true" />
-            <span>You're in Incognito Mode. Chats are not saved.</span>
             <button type="button" className="incognito-banner-button" onClick={exitIncognito}>
               Exit
             </button>
