@@ -474,6 +474,13 @@ button:disabled {
   font-size: 0.95rem;
 }
 
+.streaming-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.65;
+  font-size: 0.95rem;
+}
+
 .markdown-content p {
   margin: 0 0 10px;
 }
