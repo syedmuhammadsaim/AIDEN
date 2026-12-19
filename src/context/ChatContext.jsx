@@ -66,7 +66,7 @@ function init() {
 function reducer(state, action) {
   switch (action.type) {
     case 'SET_ACTIVE':
-      return { ...state, activeId: action.id, ui: { ...state.ui, sidebarOpen: false } };
+      return { ...state, activeId: action.id };
     case 'NEW_CHAT':
       return { ...state, activeId: null, ui: { ...state.ui, sidebarOpen: false } };
     case 'ADD_CONVERSATION':
