@@ -108,12 +108,12 @@ Firestore stores each user's conversations under `users/{uid}/conversations/{con
 
 ## Incognito Mode
 
-Open Incognito Mode from the sidebar. The interface switches to a dark theme and shows an Incognito indicator. Incognito messages stay in memory only.
+Open Incognito Mode from the sidebar after Google login. It is not available in guest mode. The interface switches to a dark theme and shows an Incognito indicator. Incognito messages stay in memory only.
 
 - Incognito chats are not saved to LocalStorage or Firestore.
 - Incognito chats are not added to guest or account history.
-- Exiting Incognito Mode, switching back to Normal Mode, or closing the tab clears the incognito conversation.
-- Incognito Mode works without Google login, and logging in or out never saves an incognito chat.
+- Exiting Incognito Mode, switching back to Normal Mode, logging out, or closing the tab clears the incognito conversation.
+- Logging in or out never saves an incognito chat.
 
 Incognito Mode prevents AIDEN from saving conversations in its own chat history or account. It does not make you anonymous. Your AI provider may still process requests according to its own privacy and data retention policies.
 

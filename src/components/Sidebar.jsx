@@ -181,7 +181,7 @@ export default function Sidebar() {
         </div>
       )}
 
-      {!incognito && (
+      {!incognito && user && (
         <div className="sidebar-incognito-entry">
           <button type="button" className="incognito-toggle" onClick={enterIncognito}>
             <HatGlasses size={17} aria-hidden="true" />

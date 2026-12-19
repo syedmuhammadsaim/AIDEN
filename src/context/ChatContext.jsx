@@ -482,6 +482,7 @@ export function ChatProvider({ children }) {
         saveConversations([]);
         saveActiveId(null);
         dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
+        dispatch({ type: 'EXIT_INCOGNITO' });
       }
     });
     return () => unsubscribe();
@@ -955,6 +956,10 @@ export function ChatProvider({ children }) {
   }, []);
 
   const enterIncognito = useCallback(() => {
+    if (!state.user) {
+      addToast('Sign in with Google to use Incognito Mode.', 'info');
+      return;
+    }
     if (abortRef.current) {
       silentAbortRef.current = true;
       abortRef.current.abort();
@@ -963,7 +968,7 @@ export function ChatProvider({ children }) {
     if (typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches) {
       dispatch({ type: 'SET_SIDEBAR', open: false });
     }
-  }, []);
+  }, [state.user, addToast]);
 
   const exitIncognito = useCallback(() => {
     if (abortRef.current) {
