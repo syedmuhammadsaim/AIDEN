@@ -205,6 +205,8 @@ AIDEN is deployed on Firebase Hosting.
 * **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
 * **Email:** syedmuhammadsaim.contact@gmail.com
 * **Repository:** [syedmuhammadsaim/AIDEN](https://github.com/syedmuhammadsaim/AIDEN)
+* **Status:** Verified Active Production Platform
+* **Contributions:** Open to Pull Requests, Code Reviews & Community Discussions
 
 <br />
 
