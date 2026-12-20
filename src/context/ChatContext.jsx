@@ -686,6 +686,7 @@ export function ChatProvider({ children }) {
       });
 
       let accumulated = '';
+      let lastTokenUpdate = 0;
       try {
         const result = await generateResponse({
           messages: baseMessages,
@@ -702,29 +703,22 @@ export function ChatProvider({ children }) {
                     ? full.content
                     : '';
             accumulated = safeFull;
-            dispatch({
-              type: 'UPDATE_MESSAGE',
-              incognito: targetIncognito,
-              conversationId,
-              messageId: assistantId,
-              patch: {
-                content: safeFull,
-                pending: true,
-                provider: meta.provider,
-                model: meta.model,
-              },
-            });
-            dispatch({
-              type: 'SET_GENERATION',
-              generation: {
+            const now = Date.now();
+            if (now - lastTokenUpdate >= 60) {
+              lastTokenUpdate = now;
+              dispatch({
+                type: 'UPDATE_MESSAGE',
+                incognito: targetIncognito,
                 conversationId,
                 messageId: assistantId,
-                provider: meta.provider,
-                model: meta.model,
-                startedAt: Date.now(),
-                text: full,
-              },
-            });
+                patch: {
+                  content: safeFull,
+                  pending: true,
+                  provider: meta.provider,
+                  model: meta.model,
+                },
+              });
+            }
           },
           onEvent: (event) => {
             if (event.type === 'provider-start') {
