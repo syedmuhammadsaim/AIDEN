@@ -425,7 +425,11 @@ export function ChatProvider({ children }) {
     saveConversations(state.conversations);
     saveActiveId(state.activeId);
     try {
-      window.localStorage.removeItem('aiden.migrationPromptShown.v1');
+      if (state.conversations.length > 0) {
+        window.localStorage.setItem('aiden.pendingGuestMigration.v1', '1');
+      } else {
+        window.localStorage.removeItem('aiden.pendingGuestMigration.v1');
+      }
     } catch {
       // Ignore storage failures.
     }
@@ -487,10 +491,10 @@ export function ChatProvider({ children }) {
           cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
           const guest = conversationsRef.current;
           dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: cloud[0]?.id || null });
-          if (guest.length && window.localStorage.getItem('aiden.migrationPromptShown.v1') !== '1') {
+          if (guest.length && window.localStorage.getItem('aiden.pendingGuestMigration.v1') === '1') {
             dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
             try {
-              window.localStorage.setItem('aiden.migrationPromptShown.v1', '1');
+              window.localStorage.removeItem('aiden.pendingGuestMigration.v1');
             } catch {
               // Ignore storage failures.
             }
@@ -625,6 +629,11 @@ export function ChatProvider({ children }) {
       dispatch({ type: 'SET_CONVERSATIONS', conversations: merged, activeId: merged[0]?.id || null });
       saveConversations([]);
       saveActiveId(null);
+      try {
+        window.localStorage.removeItem('aiden.pendingGuestMigration.v1');
+      } catch {
+        // Ignore storage failures.
+      }
       dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
       addToast(
         toAdd.length ? `Imported ${toAdd.length} guest conversation${toAdd.length === 1 ? '' : 's'}.` : 'Guest chats are already in your account.',
@@ -637,6 +646,11 @@ export function ChatProvider({ children }) {
 
   const dismissMigration = useCallback(() => {
     dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
+    try {
+      window.localStorage.removeItem('aiden.pendingGuestMigration.v1');
+    } catch {
+      // Ignore storage failures.
+    }
   }, []);
 
   const saveChat = useCallback(() => {
