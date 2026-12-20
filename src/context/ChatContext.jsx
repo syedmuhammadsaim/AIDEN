@@ -22,6 +22,8 @@ import {
   saveSettings as persistSettings,
   saveConversations,
   saveActiveId,
+  loadConversations,
+  loadActiveId,
 } from '../utils/storage';
 import { downloadTextFile, fileTimestamp } from '../utils/download';
 import { copyText } from '../utils/copy';
@@ -98,10 +100,15 @@ const initialState = {
 
 function init() {
   const desktop = typeof window !== 'undefined' && window.matchMedia('(min-width: 769px)').matches;
+  const guestConversations = loadConversations();
+  const guestActiveId = loadActiveId();
   return {
     ...initialState,
-    conversations: [],
-    activeId: null,
+    conversations: guestConversations,
+    activeId:
+      guestActiveId && guestConversations.some((conversation) => conversation.id === guestActiveId)
+        ? guestActiveId
+        : guestConversations[0]?.id || null,
     settings: loadSettings(),
     ui: { sidebarOpen: desktop, settingsOpen: false },
   };
@@ -411,6 +418,12 @@ export function ChatProvider({ children }) {
   useEffect(() => {
     conversationsRef.current = state.conversations;
   }, [state.conversations]);
+
+  useEffect(() => {
+    if (state.user || state.incognito || !state.authReady) return;
+    saveConversations(state.conversations);
+    saveActiveId(state.activeId);
+  }, [state.conversations, state.activeId, state.user, state.incognito, state.authReady]);
 
   useEffect(() => {
     incognitoRef.current = state.incognito;
