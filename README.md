@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="public/start-page.png" alt="AIDEN Start Page" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
+  <img src="public/logo.svg" alt="AIDEN Logo" width="120" height="120" />
 
   <br />
 
