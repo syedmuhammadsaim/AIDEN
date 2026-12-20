@@ -1,6 +1,6 @@
 <div align="center">
 
-  <img src="public/logo.svg" alt="AIDEN Logo" width="120" height="120" />
+  <img src="public/chatbot-hero.jpg" alt="AIDEN Chatbot" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
 
   <br />
 
