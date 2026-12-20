@@ -500,7 +500,6 @@ export function ChatProvider({ children }) {
             }
           }
         } catch {
-          dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
           addToast('Could not load cloud chats. Check your connection and Firestore rules.', 'error');
         }
       } else {
