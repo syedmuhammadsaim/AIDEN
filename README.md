@@ -1,143 +1,217 @@
-# AIDEN — Your Personal AI Assistant
+<div align="center">
 
-AIDEN is a browser-based AI chatbot. It runs entirely in the browser with no backend. It can use Google Gemini first, then fall back to Groq and OpenRouter when needed.
+  <img src="public/logo.svg" alt="AIDEN Logo" width="120" height="120" />
 
-## Features
+  <br />
 
-- Multi-provider chat with Gemini, Groq and OpenRouter.
-- Automatic fallback for temporary outages, rate limits, quota limits, network errors, empty responses and malformed streams.
-- Authentication and invalid-request errors are reported clearly and do not silently fall back.
-- Conversation history with new chat, rename, delete, clear all, search and date grouping.
-- Streaming responses, Markdown, code highlighting, copy, regenerate, stop and edit/resend.
-- Welcome screen with suggested prompts.
-- Settings for provider keys, models, default provider, fallback, themes, system prompt, verbosity, temperature and streaming.
-- Connection tests for each provider.
-- Import and export conversations as JSON.
-- Light, dark and system themes.
-- Responsive layout for desktop, tablet and mobile.
+  # 🤖 AIDEN – AI Chat Assistant
+  ### *Personal AI chat assistant for coding, writing, learning and everyday productivity*
 
-## Technology stack
+  <br />
 
-- React 19
-- Vite 8
-- JavaScript (ES modules)
-- CSS3
-- Google Gemini API
-- Groq API
-- OpenRouter API
-- Browser LocalStorage
+  <p align="center">
+    🔗 <b>Live:</b> <a href="https://aiden-76b0b.web.app">aiden-76b0b.web.app</a>
+  </p>
 
-No Node backend, database or server-side application code is used.
+  <p align="center">
+    AIDEN is a browser-based AI chatbot. It uses Google Gemini first, then falls back to Groq and OpenRouter when needed.
+  </p>
 
-## Project structure
+  <br />
 
-```text
-src/
-  components/      UI components
-  context/         Chat state and persistence
-  hooks/           Browser helpers
-  services/        Provider clients and fallback manager
-  styles/          Application styles
-  test/            Vitest tests
-  utils/           Storage, formatting and helpers
+  <!-- REPO & STATUS BADGES -->
+  <p align="center">
+    <a href="https://aiden-76b0b.web.app">
+      <img src="https://img.shields.io/badge/LIVE_DEMO-AIDEN-4f46e5?style=for-the-badge&logo=firebase&logoColor=white" alt="Live Demo" />
+    </a>
+    &nbsp;
+    <a href="https://github.com/syedmuhammadsaim/AIDEN">
+      <img src="https://img.shields.io/badge/GitHub-AIDEN-1C1917?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Repo" />
+    </a>
+    &nbsp;
+    <img src="https://img.shields.io/badge/VERSION-1.0.0-9A3412?style=for-the-badge" alt="Version 1.0.0" />
+  </p>
+
+  <!-- TECH STACK BADGES -->
+  <p align="center">
+    <a href="https://react.dev/"><img src="https://img.shields.io/badge/React_19-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React" /></a>
+    &nbsp;
+    <a href="https://vite.dev/"><img src="https://img.shields.io/badge/Vite_8-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite" /></a>
+    &nbsp;
+    <a href="https://firebase.google.com/"><img src="https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black" alt="Firebase" /></a>
+    &nbsp;
+    <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini" /></a>
+    &nbsp;
+    <a href="https://groq.com/"><img src="https://img.shields.io/badge/Groq-F55036?style=for-the-badge" alt="Groq" /></a>
+    &nbsp;
+    <a href="https://openrouter.ai/"><img src="https://img.shields.io/badge/OpenRouter-6B7280?style=for-the-badge" alt="OpenRouter" /></a>
+  </p>
+
+  <br />
+
+  <!-- QUICK NAVIGATION LINKS -->
+  <p align="center">
+    <a href="#features"><b>✨ Features</b></a> &nbsp;•&nbsp;
+    <a href="#quick-start"><b>🚀 Quick Start</b></a> &nbsp;•&nbsp;
+    <a href="#structure"><b>📂 Project Structure</b></a> &nbsp;•&nbsp;
+    <a href="#deployment"><b>🌐 Deployment & SEO</b></a> &nbsp;•&nbsp;
+    <a href="#author"><b>👨‍💻 Author</b></a>
+  </p>
+
+  <br />
+
+  <!-- LIVE WEBSITE PREVIEW -->
+  <img src="public/og-image.jpg" alt="AIDEN Live Website Preview" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
+
+  <br />
+
+  <p align="center">
+    <em>🌐 <b>AIDEN Live Platform</b> &nbsp;•&nbsp; Deployed on Firebase Hosting &nbsp;•&nbsp; <a href="https://aiden-76b0b.web.app" target="_blank"><b>aiden-76b0b.web.app</b></a></em>
+  </p>
+
+</div>
+
+<br />
+
+---
+
+<br />
+
+<a id="features"></a>
+## ✨ Features
+
+| Module | What AIDEN Provides |
+| :--- | :--- |
+| **💬 Multi-provider chat** | Uses Gemini first, then falls back to Groq and OpenRouter for outages, rate limits, quota limits, network errors, empty responses and malformed streams. |
+| **📚 Conversation history** | New chat, rename, delete, clear all, search and date grouping. |
+| **⚡ Streaming replies** | Markdown, code highlighting, copy, regenerate, stop, edit and resend. |
+| **🎨 Welcome screen** | Suggested prompts and quick start. |
+| **⚙️ Settings** | Provider keys, models, default provider, fallback, themes, system prompt, verbosity, temperature and streaming. |
+| **🔐 Google login** | Optional Firebase Google login with cloud chat history. |
+| **🕵️ Incognito Mode** | Temporary private session after login. Chats stay in memory only. |
+| **📱 Responsive UI** | Works on desktop, tablet and mobile. |
+| **🧩 Companion setup** | Custom companion name, avatar and memory. |
+
+<br />
+
+---
+
+<br />
+
+<a id="quick-start"></a>
+## 🚀 Quick Start & Installation
+
+### 📋 Prerequisites
+* **Node.js 18+**
+* **npm**
+
+### 1. Clone the Repository
+```bash
+git clone https://github.com/syedmuhammadsaim/AIDEN.git
+cd AIDEN
 ```
 
-## Setup
-
-1. Install dependencies:
-
+### 2. Install Dependencies
 ```bash
 npm install
 ```
 
-2. Optional: copy `.env.example` to `.env` and add API keys:
-
+### 3. Configure Environment (Optional)
+Copy `.env.example` to `.env` and add your keys:
 ```bash
 cp .env.example .env
 ```
 
-Vite only reads variables that start with `VITE_`. Use `VITE_GEMINI_API_KEY`, `VITE_GROQ_API_KEY` and `VITE_OPENROUTER_API_KEY`. Restart the dev server after editing `.env`.
-
-3. Start the development server:
-
+### 4. Start the Development Server
 ```bash
 npm run dev
 ```
 
-4. Open the local URL shown by Vite, usually `http://127.0.0.1:5173`.
+Open `http://127.0.0.1:5173` in your browser.
 
-5. Open Settings and add one or more API keys. Keys from `.env` are used automatically when the matching Settings field is empty.
+<br />
 
-Provider documentation:
+---
 
-- Gemini: https://aistudio.google.com/api-keys
-- Groq: https://console.groq.com/keys
-- OpenRouter: https://openrouter.ai/keys
+<br />
 
-Default models:
+<a id="structure"></a>
+## 📂 Project Structure
 
-- Gemini: `gemini-helium`
-- Groq: `openai/gpt-oss-120b`
-- OpenRouter: `~openai/gpt-sol-latest`
-
-## Google login and cloud chat history (Firebase)
-
-AIDEN works without an account. Guests can chat normally. Guest chats stay only in the current browser session and are not saved to chat history or the cloud. Google login is optional.
-
-To enable Google login and cloud chat history:
-
-1. Create a Firebase project at https://console.firebase.google.com.
-2. In Firebase Console, open **Authentication > Sign-in method** and enable **Google**.
-3. Open **Firestore Database** and create a database.
-4. Copy the web app config values into `.env`:
-
-```bash
-VITE_FIREBASE_API_KEY=
-VITE_FIREBASE_AUTH_DOMAIN=
-VITE_FIREBASE_PROJECT_ID=
-VITE_FIREBASE_STORAGE_BUCKET=
-VITE_FIREBASE_MESSAGING_SENDER_ID=
-VITE_FIREBASE_APP_ID=
+```text
+AIDEN/
+├── index.html              # SEO metadata and app shell
+├── package.json            # Scripts and dependencies
+├── vite.config.js          # Vite configuration
+├── firebase.json           # Firebase Hosting configuration
+├── .firebaserc             # Firebase project mapping
+├── public/
+│   ├── favicon.svg         # AIDEN favicon
+│   ├── logo.svg            # AIDEN logo
+│   ├── manifest.json       # PWA manifest
+│   ├── og-image.jpg        # Social sharing image
+│   ├── robots.txt          # SEO robots file
+│   └── sitemap.xml         # SEO sitemap
+└── src/
+    ├── components/         # UI components
+    ├── context/            # Chat state and persistence
+    ├── hooks/              # Browser helpers
+    ├── services/           # Provider clients and fallback manager
+    ├── styles/             # Application styles
+    ├── test/               # Vitest tests
+    └── utils/              # Storage, formatting and helpers
 ```
 
-5. In Firebase Console, open **Firestore Database > Rules** and paste the contents of `firestore.rules`.
-6. In Firebase Console, open **Authentication > Settings > Authorized domains** and add your deployed domain (and `localhost` for local testing).
-7. Restart the dev server after editing `.env`.
+<br />
 
-Firestore stores each user's conversations under `users/{uid}/conversations/{conversationId}`. The rules allow a user to read and write only their own documents. Guests can import their current session chats after login. Guest chats are not deleted until the import succeeds.
+---
 
-## Incognito Mode
+<br />
 
-Open Incognito Mode from the sidebar after Google login. It is not available in guest mode. The interface switches to a dark theme and shows an Incognito indicator. Incognito messages stay in memory only.
+<a id="deployment"></a>
+## 🌐 Deployment & SEO Setup
 
-- Incognito chats are not saved to LocalStorage or Firestore.
-- Incognito chats are not added to guest or account history.
-- Exiting Incognito Mode, switching back to Normal Mode, logging out, or closing the tab clears the incognito conversation.
-- Logging in or out never saves an incognito chat.
+AIDEN is deployed on Firebase Hosting.
 
-Incognito Mode prevents AIDEN from saving conversations in its own chat history or account. It does not make you anonymous. Your AI provider may still process requests according to its own privacy and data retention policies.
+- Live URL: `https://aiden-76b0b.web.app/`
+- Build command: `npm run build`
+- Deploy command: `firebase deploy --only hosting`
 
-## Security warning
+### SEO already built into the app
+- Rich `<title>`, meta description, canonical URL and robots directives
+- Open Graph and Twitter `summary_large_image` card
+- Schema.org `WebSite` and `WebApplication` JSON-LD
+- `sitemap.xml` and `robots.txt`
+- AIDEN favicon and application name
 
-AIDEN has no backend. API keys are stored only in the browser and are sent directly from the browser to each provider. Anyone with access to this browser can read saved keys. Do not use AIDEN on a shared device. Prefer restricted keys and do not commit keys to the repository.
+### Google Search Console
+1. Add property: `https://aiden-76b0b.web.app/`
+2. Verify ownership
+3. Submit sitemap: `https://aiden-76b0b.web.app/sitemap.xml`
+4. Use URL Inspection and request indexing
 
-Keys are kept in memory by default. They are saved to LocalStorage only when "Remember API keys in this browser" is enabled.
+<br />
 
-Keys from `.env` are embedded in the browser bundle at build time. Treat them as public client keys, not as secret server credentials.
+---
 
-## Tests
+<br />
 
-```bash
-npm test
-```
+<a id="author"></a>
+## 👨‍💻 Author
 
-Production build:
+**Syed Muhammad Saim**
 
-```bash
-npm run build
-```
+* **🌐 Live Platform:** [https://aiden-76b0b.web.app](https://aiden-76b0b.web.app)
+* **GitHub:** [@syedmuhammadsaim](https://github.com/syedmuhammadsaim)
+* **Email:** syedmuhammadsaim.contact@gmail.com
+* **Repository:** [syedmuhammadsaim/AIDEN](https://github.com/syedmuhammadsaim/AIDEN)
 
-## Screenshots
+<br />
 
-Add screenshots here after deployment or local capture.
+---
 
+<br />
+
+<div align="center">
+  <sub>Built with ❤️ for natural conversations, coding help and everyday productivity.</sub>
+</div>
