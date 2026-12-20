@@ -421,6 +421,11 @@ export function ChatProvider({ children }) {
   }, [state.conversations]);
 
   useEffect(() => {
+    if (!state.authReady) return;
+    saveActiveId(state.activeId);
+  }, [state.activeId, state.authReady]);
+
+  useEffect(() => {
     if (state.user || state.incognito || !state.authReady) return;
     saveConversations(state.conversations);
     saveActiveId(state.activeId);
@@ -490,7 +495,12 @@ export function ChatProvider({ children }) {
           const cloud = await fetchCloudConversations(nextUser.uid);
           cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
           const guest = conversationsRef.current;
-          dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: cloud[0]?.id || null });
+          const savedActiveId = loadActiveId();
+          const nextActiveId =
+            savedActiveId && cloud.some((conversation) => conversation.id === savedActiveId)
+              ? savedActiveId
+              : cloud[0]?.id || null;
+          dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: nextActiveId });
           if (guest.length && window.localStorage.getItem('aiden.pendingGuestMigration.v1') === '1') {
             dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
             try {
