@@ -80,6 +80,8 @@
 <a id="features"></a>
 ## ✨ Features
 
+<br />
+
 | Module | What AIDEN Provides |
 | :--- | :--- |
 | **💬 Multi-provider chat** | Uses Gemini first, then falls back to Groq and OpenRouter for outages, rate limits, quota limits, network errors, empty responses and malformed streams. |
@@ -101,31 +103,61 @@
 <a id="quick-start"></a>
 ## 🚀 Quick Start & Installation
 
+<br />
+
 ### 📋 Prerequisites
+
+<br />
+
 * **Node.js 18+**
 * **npm**
 
+<br />
+
 ### 1. Clone the Repository
+
+<br />
+
 ```bash
 git clone https://github.com/syedmuhammadsaim/AIDEN.git
 cd AIDEN
 ```
 
+<br />
+
 ### 2. Install Dependencies
+
+<br />
+
 ```bash
 npm install
 ```
 
+<br />
+
 ### 3. Configure Environment (Optional)
+
+<br />
+
 Copy `.env.example` to `.env` and add your keys:
+
+<br />
+
 ```bash
 cp .env.example .env
 ```
 
+<br />
+
 ### 4. Start the Development Server
+
+<br />
+
 ```bash
 npm run dev
 ```
+
+<br />
 
 Open `http://127.0.0.1:5173` in your browser.
 
@@ -137,6 +169,8 @@ Open `http://127.0.0.1:5173` in your browser.
 
 <a id="structure"></a>
 ## 📂 Project Structure
+
+<br />
 
 ```text
 AIDEN/
@@ -171,20 +205,34 @@ AIDEN/
 <a id="deployment"></a>
 ## 🌐 Deployment & SEO Setup
 
+<br />
+
 AIDEN is deployed on Firebase Hosting.
+
+<br />
 
 - Live URL: `https://aiden-76b0b.web.app/`
 - Build command: `npm run build`
 - Deploy command: `firebase deploy --only hosting`
 
+<br />
+
 ### SEO already built into the app
+
+<br />
+
 - Rich `<title>`, meta description, canonical URL and robots directives
 - Open Graph and Twitter `summary_large_image` card
 - Schema.org `WebSite` and `WebApplication` JSON-LD
 - `sitemap.xml` and `robots.txt`
 - AIDEN favicon and application name
 
+<br />
+
 ### Google Search Console
+
+<br />
+
 1. Add property: `https://aiden-76b0b.web.app/`
 2. Verify ownership
 3. Submit sitemap: `https://aiden-76b0b.web.app/sitemap.xml`
@@ -198,6 +246,8 @@ AIDEN is deployed on Firebase Hosting.
 
 <a id="author"></a>
 ## 👨‍💻 Author
+
+<br />
 
 **Syed Muhammad Saim**
 
