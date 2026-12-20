@@ -61,7 +61,7 @@
   <br />
 
   <!-- LIVE WEBSITE PREVIEW -->
-  <img src="public/og-image.jpg" alt="AIDEN Live Website Preview" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
+  <img src="public/start-page.png" alt="AIDEN Live Website Preview" width="100%" style="border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.2);" />
 
   <br />
 
