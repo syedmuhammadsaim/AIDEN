@@ -414,6 +414,7 @@ export function ChatProvider({ children }) {
   const cloudTimerRef = useRef(null);
   const conversationsRef = useRef(state.conversations);
   const incognitoRef = useRef(state.incognito);
+  const hadUserRef = useRef(false);
 
   useEffect(() => {
     conversationsRef.current = state.conversations;
@@ -470,6 +471,7 @@ export function ChatProvider({ children }) {
       if (cloudTimerRef.current) clearTimeout(cloudTimerRef.current);
       cloudSyncedRef.current.clear();
       if (nextUser) {
+        hadUserRef.current = true;
         dispatch({
           type: 'SET_USER',
           user: {
@@ -498,13 +500,17 @@ export function ChatProvider({ children }) {
           addToast('Could not load cloud chats. Check your connection and Firestore rules.', 'error');
         }
       } else {
+        const wasSignedIn = hadUserRef.current;
+        hadUserRef.current = false;
         dispatch({ type: 'SET_USER', user: null });
         dispatch({ type: 'SET_AUTH_READY' });
         dispatch({ type: 'SET_LOGIN_PROMPT', open: false });
         dispatch({ type: 'SET_MIGRATION_PROMPT', open: false, conversations: [] });
-        saveConversations([]);
-        saveActiveId(null);
-        dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
+        if (wasSignedIn) {
+          saveConversations([]);
+          saveActiveId(null);
+          dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
+        }
         dispatch({ type: 'EXIT_INCOGNITO' });
       }
     });
