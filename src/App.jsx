@@ -19,6 +19,7 @@ export default function App() {
     settings,
     ui,
     incognito,
+    authReady,
     setSidebarOpen,
     setSettingsOpen,
   } = useApp();
@@ -46,6 +47,16 @@ export default function App() {
   }, [desktop, setSidebarOpen]);
 
   const hasMessages = Boolean(activeConversation?.messages?.length);
+
+  if (!authReady) {
+    return (
+      <div className="app-shell">
+        <div className="chat-stage" aria-label="Loading">
+          <p>Loading chats…</p>
+        </div>
+      </div>
+    );
+  }
 
   if (!settings?.companion?.created) {
     return <CompanionSetup />;
