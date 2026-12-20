@@ -490,7 +490,6 @@ export function ChatProvider({ children }) {
             photoURL: nextUser.photoURL || '',
           },
         });
-        dispatch({ type: 'SET_AUTH_READY' });
         try {
           const cloud = await fetchCloudConversations(nextUser.uid);
           cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
@@ -501,6 +500,7 @@ export function ChatProvider({ children }) {
               ? savedActiveId
               : cloud[0]?.id || null;
           dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: nextActiveId });
+          dispatch({ type: 'SET_AUTH_READY' });
           if (guest.length && window.localStorage.getItem('aiden.pendingGuestMigration.v1') === '1') {
             dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
             try {
@@ -510,6 +510,7 @@ export function ChatProvider({ children }) {
             }
           }
         } catch {
+          dispatch({ type: 'SET_AUTH_READY' });
           addToast('Could not load cloud chats. Check your connection and Firestore rules.', 'error');
         }
       } else {
