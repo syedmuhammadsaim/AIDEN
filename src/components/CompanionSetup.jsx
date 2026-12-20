@@ -60,9 +60,9 @@ export default function CompanionSetup() {
 
         <div className="companion-preview">
           {avatar ? (
-            <img src={avatar} alt="Companion avatar" className="companion-avatar-preview" />
+            <img src={avatar} alt="Companion avatar" className="companion-avatar-preview" loading="lazy" decoding="async" />
           ) : (
-            <img src="/logo.svg" alt="AIDEN logo" className="companion-avatar-preview companion-logo-preview" />
+            <img src="/logo.svg" alt="AIDEN logo" className="companion-avatar-preview companion-logo-preview" loading="eager" decoding="async" />
           )}
           <div className="companion-preview-info">
             <strong>{name.trim() || 'AIDEN'}</strong>
@@ -103,7 +103,7 @@ export default function CompanionSetup() {
                 onClick={() => setAvatar(item)}
                 aria-label="Use default avatar"
               >
-                <img src={item} alt="Default avatar" />
+                <img src={item} alt="Default avatar" loading="lazy" decoding="async" />
                 {avatar === item && <Check size={14} className="avatar-check" />}
               </button>
             ))}

@@ -73,7 +73,7 @@ export default function Sidebar() {
     <aside id="sidebar" className="sidebar" aria-label="Conversation history">
       <div className="sidebar-header">
         <div className="brand">
-          <img className="brand-mark" src="/logo.svg" alt="AIDEN logo" />
+          <img className="brand-mark" src="/logo.svg" alt="AIDEN logo" loading="eager" decoding="async" fetchpriority="high" />
           <div>
             <strong>AIDEN</strong>
             <small>Your Personal AI Assistant</small>
@@ -196,7 +196,7 @@ export default function Sidebar() {
         {user ? (
           <div className="account-row">
             {user.photoURL ? (
-              <img className="account-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+              <img className="account-avatar" src={user.photoURL} alt={user.displayName || 'Account avatar'} referrerPolicy="no-referrer" loading="lazy" decoding="async" />
             ) : (
               <span className="account-avatar account-avatar-fallback">{user.displayName?.charAt(0)?.toUpperCase() || 'A'}</span>
             )}

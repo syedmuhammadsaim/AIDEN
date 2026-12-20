@@ -38,3 +38,6 @@ Thumbs.db
 # Test artifacts
 test-results/
 playwright-report/
+
+# Firebase CLI cache
+.firebase/

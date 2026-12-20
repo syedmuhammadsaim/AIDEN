@@ -189,7 +189,7 @@ export default function Settings({ open, onClose }) {
             ) : user ? (
               <div className="account-settings-row">
                 {user.photoURL ? (
-                  <img className="account-avatar" src={user.photoURL} alt="" referrerPolicy="no-referrer" />
+                  <img className="account-avatar" src={user.photoURL} alt={user.displayName || 'Account avatar'} referrerPolicy="no-referrer" loading="lazy" decoding="async" />
                 ) : (
                   <span className="account-avatar account-avatar-fallback">{user.displayName?.charAt(0)?.toUpperCase() || 'A'}</span>
                 )}
@@ -424,9 +424,9 @@ export default function Settings({ open, onClose }) {
             </div>
             <div className="companion-avatar-row">
               {form.companion?.avatar ? (
-                <img src={form.companion.avatar} alt="Companion avatar" className="companion-avatar-small" />
+                <img src={form.companion.avatar} alt="Companion avatar" className="companion-avatar-small" loading="lazy" decoding="async" />
               ) : (
-                <img src="/logo.svg" alt="AIDEN logo" className="companion-avatar-small" />
+                <img src="/logo.svg" alt="AIDEN logo" className="companion-avatar-small" loading="lazy" decoding="async" />
               )}
               <div className="companion-avatar-actions inline">
                 <button type="button" className="ghost-button" onClick={() => avatarInputRef.current?.click()}>

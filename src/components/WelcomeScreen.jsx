@@ -28,7 +28,7 @@ export default function WelcomeScreen() {
         </div>
       ) : (
         <div className="welcome-hero">
-          <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" />
+          <img className="welcome-mark" src="/logo.svg" alt="AIDEN logo" loading="eager" decoding="async" fetchpriority="high" />
           <h2>How can AIDEN help today?</h2>
           <p>
             Ask about coding, writing, research, business, math, translation and more. AIDEN can use

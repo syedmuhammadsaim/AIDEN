@@ -23,9 +23,9 @@ export default function MessageBubble({ message, showTimestamp }) {
     <article className={`message ${isUser ? 'user' : 'assistant'} ${message.pending ? 'pending' : ''}`}>
       <div className="message-avatar" aria-hidden="true">
         {isUser ? 'You' : settings?.companion?.avatar ? (
-          <img className="message-avatar-image" src={settings.companion.avatar} alt={`${companionName} avatar`} />
+          <img className="message-avatar-image" src={settings.companion.avatar} alt={`${companionName} avatar`} loading="lazy" decoding="async" />
         ) : (
-          <img className="message-avatar-image" src="/logo.svg" alt={`${companionName} logo`} />
+          <img className="message-avatar-image" src="/logo.svg" alt={`${companionName} logo`} loading="lazy" decoding="async" />
         )}
       </div>
       <div className="message-body">
