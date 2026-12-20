@@ -423,6 +423,11 @@ export function ChatProvider({ children }) {
     if (state.user || state.incognito || !state.authReady) return;
     saveConversations(state.conversations);
     saveActiveId(state.activeId);
+    try {
+      window.localStorage.removeItem('aiden.migrationPromptShown.v1');
+    } catch {
+      // Ignore storage failures.
+    }
   }, [state.conversations, state.activeId, state.user, state.incognito, state.authReady]);
 
   useEffect(() => {
@@ -480,8 +485,13 @@ export function ChatProvider({ children }) {
           cloud.forEach((conversation) => cloudSyncedRef.current.set(conversation.id, JSON.stringify(conversation)));
           const guest = conversationsRef.current;
           dispatch({ type: 'SET_CONVERSATIONS', conversations: cloud, activeId: cloud[0]?.id || null });
-          if (guest.length) {
+          if (guest.length && window.localStorage.getItem('aiden.migrationPromptShown.v1') !== '1') {
             dispatch({ type: 'SET_MIGRATION_PROMPT', open: true, conversations: guest });
+            try {
+              window.localStorage.setItem('aiden.migrationPromptShown.v1', '1');
+            } catch {
+              // Ignore storage failures.
+            }
           }
         } catch {
           dispatch({ type: 'SET_CONVERSATIONS', conversations: [], activeId: null });
